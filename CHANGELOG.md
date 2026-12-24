@@ -8,7 +8,17 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### Features
+
+- Add `internal/migrate`, the runner of the database migrations, on
+  golang-migrate (ADR 0010, Proposal). Instances that start at once apply
+  each migration once.
+
 ### Build System
+
+- Integration tests run on PostgreSQL 19 with `testdb` of testkit.
+- Add the obligations registry, `internal/obligations`. Its test fails when a
+  recorded concurrent-writer or query-count test no longer exists.
 
 - Add the shared tooling of the EVCore Go repositories: CI, Makefile,
   release scripts, docs layout, AGENTS.md and the license files.

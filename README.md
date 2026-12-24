@@ -22,7 +22,8 @@ The core keeps no state in memory. Everything is in PostgreSQL 19, so any
 number of core instances can run behind one address.
 
 The core serves nothing yet: Versions and Credentials come with milestone
-M2. Today the repository holds only its tooling.
+M2. Today the repository holds its tooling and the runner of the database
+migrations.
 
 | It does | It never does, and where that lives |
 | --- | --- |
@@ -45,7 +46,9 @@ modules:
 
 | Module | Why |
 | --- | --- |
-| None | `ocpi-core` uses the standard library only. |
+| [`github.com/jackc/pgx/v5`](https://github.com/jackc/pgx) | PostgreSQL driver, behind `database/sql` |
+| [`github.com/golang-migrate/migrate/v4`](https://github.com/golang-migrate/migrate) | Runs the migrations ([ADR 0010](docs/adr/0010-golang-migrate.md)) |
+| [`github.com/evcorehq/testkit`](https://github.com/evcorehq/testkit) | Tests only: a PostgreSQL 19 database for each integration test |
 
 ## Documentation
 

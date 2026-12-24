@@ -77,6 +77,12 @@ linters:
           allow:
             - $gostd
             - github.com/evcorehq/ocpi-core
+            # The PostgreSQL driver, behind database/sql, and the migration
+            # runner (ADR 0010).
+            - github.com/jackc/pgx/v5
+            - github.com/golang-migrate/migrate/v4
+            # testdb for the integration tests (ADR 0009).
+            - github.com/evcorehq/testkit
   exclusions:
     # Generated code (sqlc, buf, protoc) is not linted.
     generated: lax
