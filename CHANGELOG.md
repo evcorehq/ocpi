@@ -8,6 +8,11 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### ⚠ BREAKING CHANGES
+
+- The repository `ocpi-core` is now `ocpi`. The module path is
+  `github.com/evcorehq/ocpi`, and the root package is `ocpi`.
+
 ### Features
 
 - Add `internal/migrate`, the runner of the database migrations, on

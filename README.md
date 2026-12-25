@@ -1,11 +1,11 @@
-# ocpi-core
+# ocpi
 
-[![CI](https://github.com/evcorehq/ocpi-core/actions/workflows/ci.yml/badge.svg)](https://github.com/evcorehq/ocpi-core/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/evcorehq/ocpi-core.svg)](https://pkg.go.dev/github.com/evcorehq/ocpi-core)
-[![Go version](https://img.shields.io/github/go-mod/go-version/evcorehq/ocpi-core?logo=go)](#requirements)
+[![CI](https://github.com/evcorehq/ocpi/actions/workflows/ci.yml/badge.svg)](https://github.com/evcorehq/ocpi/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/evcorehq/ocpi.svg)](https://pkg.go.dev/github.com/evcorehq/ocpi)
+[![Go version](https://img.shields.io/github/go-mod/go-version/evcorehq/ocpi?logo=go)](#requirements)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-`ocpi-core` is the core of the EVCore OCPI engine: Versions, Credentials, the
+`ocpi` is the core of the EVCore OCPI engine: Versions, Credentials, the
 party registry and the Core API that the gateway and the modules call.
 
 > **Status:** in development, before v1.0.0. The API can change in any
@@ -31,7 +31,7 @@ migrations.
 | Hold the parties, their roles, endpoints and tokens | Serve Locations, Sessions, CDRs or another functional module: one repository each, `ocpi-module-<name>` |
 | Serve the Core API | Define the Core API: [ocpi-contract](https://github.com/evcorehq/ocpi-contract) |
 
-`ocpi-core` is one piece of the EVCore OCPI engine. Every piece can be
+`ocpi` is one piece of the EVCore OCPI engine. Every piece can be
 used alone, by any project.
 
 ## Requirements

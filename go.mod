@@ -1,4 +1,4 @@
-module github.com/evcorehq/ocpi-core
+module github.com/evcorehq/ocpi
 
 go 1.26.0
 

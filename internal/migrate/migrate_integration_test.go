@@ -12,7 +12,7 @@ import (
 	"testing/fstest"
 	"time"
 
-	"github.com/evcorehq/ocpi-core/internal/migrate"
+	"github.com/evcorehq/ocpi/internal/migrate"
 	"github.com/evcorehq/testkit/testdb"
 	gomigrate "github.com/golang-migrate/migrate/v4"
 )
