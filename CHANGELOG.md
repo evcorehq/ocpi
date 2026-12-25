@@ -33,6 +33,8 @@ with the section names of Conventional Changelog. The project follows
 
 ### Documentation
 
+- Check the data model of the core against OCPI 2.3.0, 2.2.1 and 2.1.1, in
+  [docs/data-model.md](docs/data-model.md).
 - Record the decisions of the engine plan (D1, D4 and E1 to E5) and the use
   of testkit in [docs/adr](docs/adr/README.md).
 - Record that `evcorehq/ocpi` installs the engine, by default with only the
