@@ -221,10 +221,15 @@ the same commands. Run `make check` before pushing.
 ## This repository
 
 - Category: shared platform code. Coverage floor: 90%; `cmd/*` 50%.
-- Levels: none has a test yet, because the repository has no code.
+- Integration tests: `internal/migrate`, the migration runner on PostgreSQL 19.
+- Functional tests: `internal/obligations`, which reads the test files of the
+  repository from disk.
+- Unit and end-to-end tests: none yet. M2 brings the domain rules and the
+  handshake between two core instances.
 - Fuzz targets: none yet. Owed in M2 by the parsers of the `Authorization`
   header, the Credentials request body and the module configuration file.
 - Named hot paths: token check, party lookup. Each gets its benchmark in the
   change that adds it (M2).
-- Database: PostgreSQL 19. The integration tests and the obligations
-  registry start with the first code that touches it.
+- Database: PostgreSQL 19. The obligations registry is the table in
+  `internal/obligations/obligations.go`. Its first row is the lock that lets
+  one instance migrate at a time.
