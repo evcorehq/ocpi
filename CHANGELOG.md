@@ -30,3 +30,4 @@ with the section names of Conventional Changelog. The project follows
 
 - Record the decisions of the engine plan (D1, D4 and E1 to E5) and the use
   of testkit in [docs/adr](docs/adr/README.md).
+- Record that one token protects the Core API (ADR 0011).
