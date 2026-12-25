@@ -1,6 +1,6 @@
 # 0010. golang-migrate runs the migrations
 
-- Status: Proposal
+- Status: Accepted
 - Date: 2026-12-24
 
 ## Context

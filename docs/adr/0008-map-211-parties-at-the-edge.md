@@ -18,5 +18,5 @@ fields that 2.1.1 does not have get defaults.
 ## Consequences
 
 - The data model stays one model ([ADR 0002](0002-latest-version-first.md)).
-- Proposal: M7 settles how the exchange gives the role, because the 2.1.1
-  credentials object has no field for it.
+- M7 settles how the exchange gives the role, because the 2.1.1 credentials
+  object has no field for it.

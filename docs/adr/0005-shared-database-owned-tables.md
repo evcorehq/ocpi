@@ -14,12 +14,11 @@ each one. (Decision E2.)
 The core and the modules share one PostgreSQL 19 database.
 
 - Each module writes only its own tables.
-- Proposal: a module reads the data of another one through read-only views
-  that the owner publishes, never from its tables.
+- A module reads the data of another one through read-only views that the
+  owner publishes, never from its tables.
 - A change to a published view is a breaking change.
 
-The decision is that modules read shared data. The views are the reading of
-it that the engine plan uses.
+The maintainer confirmed the views on 2026-12-25.
 
 ## Consequences
 
