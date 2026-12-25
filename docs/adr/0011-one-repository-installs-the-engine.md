@@ -1,12 +1,12 @@
 # 0011. One repository installs the engine: evcorehq/ocpi
 
-- Status: Proposal
+- Status: Accepted
 - Date: 2026-12-25
 
 ## Context
 
-The maintainer wants one repository, `evcorehq/ocpi`, that installs OCPI with
-at least the basic modules, as `evcorehq/ocpp` does for OCPP.
+The maintainer wants one repository, `evcorehq/ocpi`, that installs OCPI, as
+`evcorehq/ocpp` does for OCPP.
 [ADR 0007](0007-repositories-and-header-prefix.md) (decision E4) names no such
 repository.
 
@@ -37,38 +37,37 @@ it. Three repositories (`ocpi-contract`, `ocpi-gateway`, `ocpi-sdk-go`) and
 ## Decision
 
 Option A, chosen by the maintainer on 2026-12-25. It is the layout of OCPP,
-and the rename costs least before M2 adds code. The parts below that are still
-open are marked "Proposal".
+and the rename costs least before M2 adds code.
 
 ### What the repository holds
 
 - The core: everything that `ocpi-core` holds today or gets in M2.
-- `compose.yaml`: PostgreSQL 19, the core, the gateway and the basic modules.
-  Each piece from another repository is pinned by commit until it has a
-  release.
+- `compose.yaml`: PostgreSQL 19, the core and the gateway, and one profile for
+  each functional module. Each piece from another repository is pinned by
+  commit until it has a release.
 - `modules.conf`: the module configuration that the gateway and the core read,
-  in the format of the contract.
+  in the format of the contract. By default it names no module.
 - The end-to-end tests of the engine: two installs that talk to each other.
 
 It holds no code of a module or of the gateway. Those stay in
 `ocpi-gateway` and `ocpi-module-<name>`, so each one can still be used alone.
 
-### Which modules are basic
+### Which modules it installs
 
-Proposal: the basic modules are the ones a CPO and an eMSP need for one
-roaming charge, from finding the station to the bill.
+A default install has only the mandatory modules (chosen by the maintainer on
+2026-12-25). In OCPI 2.3.0 these are Versions, "the required base module of
+OCPI", and Credentials, the one module that the list of modules does not call
+optional ("Version information endpoint"). The core serves both, so a default
+install starts no module program.
 
-| Group | Modules | In the install |
-| --- | --- | --- |
-| Configuration | Versions, Credentials | Always: the core serves them |
-| Basic | Locations, Tokens, Tariffs, Sessions, CDRs, Commands | Started by default |
-| Optional | Charging Profiles, Hub Client Info, Invoice Reconciliation | Off by default |
+Every other module is off until the operator enables it:
 
-OCPI 2.3.0 requires only Versions and Credentials ("Version information
-endpoint"). In its table "Typical OCPI implementations per Role", the six basic
-modules are the ones that link a CPO with an eMSP. Charging Profiles links a
-CPO with an SCSP, and Hub Client Info needs a Hub. Invoice Reconciliation is
-not in the table.
+| Module | Needs, by the spec |
+| --- | --- |
+| Locations | Tariffs, for the Receiver interface |
+| Tokens, Tariffs, Sessions, CDRs, Hub Client Info, Invoice Reconciliation | No dependency named |
+| Commands | Locations and Sessions |
+| Charging Profiles | Sessions |
 
 ### How it installs
 
@@ -87,10 +86,9 @@ docker compose up --build --detach --wait
 - `OCPI_DATABASE_URL` replaces the PostgreSQL of the compose file.
 - Each program runs its own migrations when it starts, and writes only its own
   tables ([ADR 0005](0005-shared-database-owned-tables.md)).
-- To add an optional module, start its compose profile and add its lines to
-  `modules.conf`. To add a module of your own, add its lines with its URL. To
-  leave one out, remove both. A module that is not in `modules.conf` is not
-  listed in Version details.
+- To enable a module, start its compose profile and add its lines to
+  `modules.conf`. To add a module of your own, add its lines with its URL. A
+  module that is not in `modules.conf` is not listed in Version details.
 
 ### What changes in the milestones
 
@@ -101,12 +99,12 @@ No milestone is added and no order changes.
 | Before M2 | The rename |
 | M2 | `compose.yaml` with PostgreSQL and the core, and the first two-install test |
 | M3 | The gateway. It becomes the only public port |
-| M4 | Locations: the first install that is useful to a CPO and an eMSP |
-| M5 | Tokens, Tariffs, Sessions, CDRs and Commands, each when it passes the conformance kit. Then the optional modules |
+| M4 | The profile of Locations, the first module that can be enabled |
+| M5 | The profiles of the other modules, each when it passes the conformance kit |
 | M8 | Published container images, so an install needs no build |
 
-M5 also gets one more exit gate: its full charge flow runs between two default
-installs.
+The exit gates of M4 and M5 stay. Their end-to-end tests enable the modules
+that they need.
 
 ## Consequences
 
@@ -117,10 +115,10 @@ installs.
 - GitHub redirects the old URL. The Go module path becomes
   `github.com/evcorehq/ocpi`, and the links in the other repositories change,
   one small pull request each.
-- A default install runs nine containers: PostgreSQL, the core, the gateway
-  and six modules. A small site pays for that in memory. M4 measures it.
-- The core can still be used without the modules: its container needs only
-  PostgreSQL and the settings.
+- A default install runs three containers: PostgreSQL, the core and the
+  gateway. Each enabled module adds one.
+- A default install can register with another party, but exchanges no
+  Locations, Sessions or CDRs until the operator enables those modules.
 
 ## Left open
 
