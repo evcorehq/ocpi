@@ -8,6 +8,11 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### ⚠ BREAKING CHANGES
+
+- The repository `ocpi-core` is now `ocpi`. The module path is
+  `github.com/evcorehq/ocpi`, and the root package is `ocpi`.
+
 ### Features
 
 - Add `internal/migrate`, the runner of the database migrations, on
@@ -31,3 +36,5 @@ with the section names of Conventional Changelog. The project follows
 - Record the decisions of the engine plan (D1, D4 and E1 to E5) and the use
   of testkit in [docs/adr](docs/adr/README.md).
 - Accept the open proposals of ADR 0005, 0008, 0009 and 0010.
+- Record that `evcorehq/ocpi` installs the engine, by default with only the
+  mandatory modules (ADR 0011).

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/evcorehq/ocpi-core/internal/obligations"
+	"github.com/evcorehq/ocpi/internal/obligations"
 )
 
 // moduleRoot is the root of the module, seen from this package.
