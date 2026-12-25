@@ -1,12 +1,12 @@
 # AGENTS.md
 
-This file is for people and coding agents who change `ocpi-core`. It
-lists the tools you need, the commands to run and the rules of the project.
+This file is for people and coding agents who change `ocpi`. It lists
+the tools you need, the commands to run and the rules of the project.
 [CONTRIBUTING.md](CONTRIBUTING.md) explains the pull request process.
 
 ## What this repository is
 
-`ocpi-core` is the core of the EVCore OCPI engine: Versions, Credentials, the
+`ocpi` is the core of the EVCore OCPI engine: Versions, Credentials, the
 party registry and the Core API that the gateway and the modules call.
 
 What belongs here:

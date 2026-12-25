@@ -76,7 +76,10 @@ linters:
           # names it with its reason.
           allow:
             - $gostd
-            - github.com/evcorehq/ocpi-core
+            # This module only. Without the "$" and the "/", the entry is a
+            # prefix that also admits ocpi-gateway and every other piece.
+            - github.com/evcorehq/ocpi$
+            - github.com/evcorehq/ocpi/
             # The PostgreSQL driver, behind database/sql, and the migration
             # runner (ADR 0010).
             - github.com/jackc/pgx/v5

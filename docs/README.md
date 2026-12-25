@@ -1,4 +1,4 @@
-# ocpi-core documentation
+# ocpi documentation
 
 This folder holds the documents that do not fit in godoc.
 
