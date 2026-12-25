@@ -36,8 +36,9 @@ it. Three repositories (`ocpi-contract`, `ocpi-gateway`, `ocpi-sdk-go`) and
 
 ## Decision
 
-Proposal: option A. It is the layout of OCPP, and the rename costs least
-before M2 adds code.
+Option A, chosen by the maintainer on 2026-12-25. It is the layout of OCPP,
+and the rename costs least before M2 adds code. The parts below that are still
+open are marked "Proposal".
 
 ### What the repository holds
 
