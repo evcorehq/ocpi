@@ -15,3 +15,8 @@ with the section names of Conventional Changelog. The project follows
 - Adopt the testing policy in [docs/testing.md](docs/testing.md): four test
   levels, set by file name and build constraint, and a coverage floor per
   package. CI checks both.
+
+### Documentation
+
+- Record the decisions of the engine plan (D1, D4 and E1 to E5) and the use
+  of testkit in [docs/adr](docs/adr/README.md).

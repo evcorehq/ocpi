@@ -10,3 +10,12 @@ supersedes it, and set the old record's status to "Superseded by NNNN".
 
 | ADR | Title | Status |
 | --- | --- | --- |
+| [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
+| [0002](0002-latest-version-first.md) | OCPI 2.3.0, 2.2.1 and 2.1.1, latest version first | Accepted |
+| [0003](0003-library-names-use-full-version-digits.md) | Library names use the full version digits | Accepted |
+| [0004](0004-gateway-carries-both-directions.md) | The gateway carries the traffic of both directions | Accepted |
+| [0005](0005-shared-database-owned-tables.md) | One database, tables owned by one module, read through views | Accepted |
+| [0006](0006-own-product.md) | The OCPI engine is its own product | Accepted |
+| [0007](0007-repositories-and-header-prefix.md) | Repository names and one header prefix | Accepted |
+| [0008](0008-map-211-parties-at-the-edge.md) | OCPI 2.1.1 parties are mapped at the edge | Accepted |
+| [0009](0009-testing-policy-and-testkit.md) | The testing policy, with the tools of testkit | Accepted |
