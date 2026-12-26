@@ -19,5 +19,5 @@ supersedes it, and set the old record's status to "Superseded by NNNN".
 | [0007](0007-repositories-and-header-prefix.md) | Repository names and one header prefix | Accepted |
 | [0008](0008-map-211-parties-at-the-edge.md) | OCPI 2.1.1 parties are mapped at the edge | Accepted |
 | [0009](0009-testing-policy-and-testkit.md) | The testing policy, with the tools of testkit | Accepted |
-| [0010](0010-golang-migrate.md) | golang-migrate runs the migrations | Proposal |
+| [0010](0010-golang-migrate.md) | golang-migrate runs the migrations | Accepted |
 | [0011](0011-one-repository-installs-the-engine.md) | One repository installs the engine: evcorehq/ocpi | Accepted |

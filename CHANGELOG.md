@@ -16,7 +16,7 @@ with the section names of Conventional Changelog. The project follows
 ### Features
 
 - Add `internal/migrate`, the runner of the database migrations, on
-  golang-migrate (ADR 0010, Proposal). Instances that start at once apply
+  golang-migrate (ADR 0010). Instances that start at once apply
   each migration once.
 
 ### Build System
@@ -37,5 +37,6 @@ with the section names of Conventional Changelog. The project follows
   [docs/data-model.md](docs/data-model.md).
 - Record the decisions of the engine plan (D1, D4 and E1 to E5) and the use
   of testkit in [docs/adr](docs/adr/README.md).
+- Accept the open proposals of ADR 0005, 0008, 0009 and 0010.
 - Record that `evcorehq/ocpi` installs the engine, by default with only the
   mandatory modules (ADR 0011).

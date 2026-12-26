@@ -18,9 +18,9 @@ Every repository of the engine uses `testkit`:
 - `testdb`, in the repositories that have a database. It starts PostgreSQL 19
   with testcontainers-go, the one outside test dependency allowed.
 
-Proposal: the setting that makes a missing Docker fail the tests is
-`TESTDB_REQUIRE_DOCKER`, the name that `testkit` reads. The engine plan
-proposed `OCPI_TESTDB_REQUIRE_DOCKER`.
+The setting that makes a missing Docker fail the tests is
+`TESTDB_REQUIRE_DOCKER`, the name that `testkit` reads. It replaces
+`OCPI_TESTDB_REQUIRE_DOCKER`, the name in the engine plan.
 
 ## Consequences
 
