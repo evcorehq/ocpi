@@ -4,8 +4,9 @@
 - Scope: parties, credentials, roles and endpoints, which the core stores (M2)
 
 **Result:** one model holds the three versions. No table and no column belongs
-to one version only in M2. M6 and M7 each add one column. Four readings need a
-decision, and the contract needs three additions, the first one in M3.
+to one version only in M2. M6 and M7 each add one column. Two readings are
+decided and two are open. The contract needs three additions, the first one in
+M3.
 
 [ADR 0002](adr/0002-latest-version-first.md) asks for this check before M2
 writes code, and again at M6 and M7.
@@ -80,16 +81,16 @@ Two cases put the same party on two connections:
 The Core API asks for a party, or for an endpoint of a party, and expects one
 answer. P4 gives the rule.
 
-## Decisions to confirm
+## Readings
 
-| # | Question | Proposal | Reason |
-| --- | --- | --- | --- |
-| P1 | How tokens are stored | Incoming tokens as a SHA-256 hash. Outgoing tokens in a form the core can read back | The core only compares an incoming token, and it makes each one from random bytes, so a plain hash is enough. A copy of the database then gives nobody access to this engine. GET on Credentials returns the token that the caller just sent |
-| P2 | The `HUB` role of 2.2.1 | Stored in the two Hub columns, not as a role | It is the 2.3.0 form, so a Hub is the same in both versions |
-| P3 | The role of a 2.1.1 party | The opposite of our own role on that connection. The operator says for each 2.1.1 connection whether we are CPO or eMSP. The role of each endpoint follows from it | The credentials object has no field for it, and 2.1.1 describes only CPO and eMSP. It answers the question that ADR 0008 leaves to M7 |
-| P4 | A party on two connections | A direct connection wins over a Hub. Among equal ones, the first that has the endpoint, oldest first | The direct one has fewer steps between the parties |
+The maintainer confirmed P1 and P4 on 2026-12-26. P2 and P3 are proposals.
 
-P1 and P4 are needed for M2. P2 can wait for M6, and P3 for M7.
+| # | Question | Answer | Status | Reason |
+| --- | --- | --- | --- | --- |
+| P1 | How tokens are stored | Incoming tokens as a SHA-256 hash. Outgoing tokens in a form the core can read back | Accepted | The core only compares an incoming token, and it makes each one from random bytes, so a plain hash is enough. A copy of the database then gives nobody access to this engine. GET on Credentials returns the token that the caller just sent |
+| P2 | The `HUB` role of 2.2.1 | Stored in the two Hub columns, not as a role | Proposal, for M6 | It is the 2.3.0 form, so a Hub is the same in both versions |
+| P3 | The role of a 2.1.1 party | The opposite of our own role on that connection. The operator says for each 2.1.1 connection whether we are CPO or eMSP. The role of each endpoint follows from it | Proposal, for M7 | The credentials object has no field for it, and 2.1.1 describes only CPO and eMSP. It answers the question that ADR 0008 leaves to M7 |
+| P4 | A party on two connections | A direct connection wins over a Hub. Among equal ones, the first that has the endpoint, oldest first | Accepted | The direct one has fewer steps between the parties |
 
 With P3, the endpoints of a 2.1.1 party get these roles:
 
