@@ -35,6 +35,10 @@ with the section names of Conventional Changelog. The project follows
 
 ### Documentation
 
+- Each package below the root has a README. `make readmes` writes them from the
+  Go doc comments, and CI checks them.
+- The package comment tells what the core does, what works today and which
+  modules to use now.
 - Check the data model of the core against OCPI 2.3.0, 2.2.1 and 2.1.1, in
   [docs/data-model.md](docs/data-model.md).
 - Record the decisions of the engine plan (D1, D4 and E1 to E5) and the use
