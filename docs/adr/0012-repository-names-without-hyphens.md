@@ -7,8 +7,8 @@
 ## Context
 
 The Go convention is that the last element of an import path is the package
-name. A package name cannot hold a hyphen, so an importer of `ocpi-contract`
-needed an alias for its package `ocpicontract`.
+name. A package name cannot hold a hyphen, so the import path `ocpi-contract`
+did not show the name of its package, `ocpicontract`.
 
 ## Decision
 
