@@ -15,11 +15,11 @@
 //
 // # The other parts of the engine
 //
-//   - [github.com/evcorehq/ocpi-contract] defines the Core API and the
+//   - [github.com/evcorehq/ocpicontract] defines the Core API and the
 //     headers between the parts. It can be used today.
-//   - [github.com/evcorehq/ocpi-gateway] carries the requests to and from other
+//   - [github.com/evcorehq/ocpigateway] carries the requests to and from other
 //     parties.
-//   - [github.com/evcorehq/ocpi-sdk-go] helps to write a module in Go.
+//   - [github.com/evcorehq/ocpisdk] helps to write a module in Go.
 //   - [github.com/evcorehq/ocpi230types] and
 //     [github.com/evcorehq/ocpi230http] are the objects and the HTTP messages
 //     of OCPI 2.3.0. Both can be used today, without the engine.

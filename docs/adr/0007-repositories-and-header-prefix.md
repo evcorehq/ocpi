@@ -2,6 +2,8 @@
 
 - Status: Accepted
 - Date: 2026-12-20
+- Changed by: [0012](0012-repository-names-without-hyphens.md), which renames
+  three repositories
 
 ## Context
 

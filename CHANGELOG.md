@@ -21,6 +21,8 @@ with the section names of Conventional Changelog. The project follows
 
 ### Build System
 
+- The links follow the new names of `ocpicontract`, `ocpigateway` and `ocpisdk`
+  (ADR 0012).
 - Integration tests run on PostgreSQL 19 with `testdb` of testkit.
 - Add the obligations registry, `internal/obligations`. Its test fails when a
   recorded concurrent-writer or query-count test no longer exists.
