@@ -19,6 +19,8 @@ this package fails when a recorded test no longer exists.
 | Name | What it is |
 | --- | --- |
 | [`Kind`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/obligations#Kind) | Kind is why a test is owed. |
+| [`Invariant`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/obligations#Invariant) | Invariant is a rule that must hold with concurrent writers. |
+| [`Listing`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/obligations#Listing) | Listing is a list that grows with party data. |
 | [`Obligation`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/obligations#Obligation) | Obligation is one test that must exist. |
 | [`All`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/obligations#All) | All returns every recorded obligation. |
 | [`Missing`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/obligations#Missing) | Missing returns the obligations whose test is not in the integration test files of its folder. |
@@ -28,6 +30,6 @@ The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/ocp
 This package is part of [`ocpi`](../../README.md).
 
 _This file comes from the Go source: change the package comment or the example,
-then run `pkgreadme`._
+then run `make readmes`._
 
 [All]: https://pkg.go.dev/github.com/evcorehq/ocpi/internal/obligations#All
