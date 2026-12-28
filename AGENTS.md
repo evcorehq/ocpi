@@ -18,11 +18,11 @@ What belongs here:
 What belongs to another piece. Do not add it here:
 
 - Terminate TLS or call another party:
-  [ocpi-gateway](https://github.com/evcorehq/ocpi-gateway).
+  [ocpigateway](https://github.com/evcorehq/ocpigateway).
 - Serve Locations, Sessions, CDRs or another functional module: one repository
   each, `ocpi-module-<name>`.
 - Define the Core API:
-  [ocpi-contract](https://github.com/evcorehq/ocpi-contract).
+  [ocpicontract](https://github.com/evcorehq/ocpicontract).
 
 ## Terminology
 

@@ -77,7 +77,7 @@ linters:
           allow:
             - $gostd
             # This module only. Without the "$" and the "/", the entry is a
-            # prefix that also admits ocpi-gateway and every other piece.
+            # prefix that also admits ocpigateway and every other piece.
             - github.com/evcorehq/ocpi$
             - github.com/evcorehq/ocpi/
             # The PostgreSQL driver, behind database/sql, and the migration

@@ -16,7 +16,7 @@ party registry and the Core API that the gateway and the modules call.
 The core knows which parties are connected, which credentials token each one
 uses and which modules the engine offers. It serves the two configuration
 modules of OCPI, Versions and Credentials, and the Core API of the
-[contract](https://github.com/evcorehq/ocpi-contract).
+[contract](https://github.com/evcorehq/ocpicontract).
 
 The core keeps no state in memory. Everything is in PostgreSQL 19, so any
 number of core instances can run behind one address.
@@ -27,9 +27,9 @@ migrations.
 
 | It does | It never does, and where that lives |
 | --- | --- |
-| Serve the Versions and Credentials modules | Terminate TLS or call another party: [ocpi-gateway](https://github.com/evcorehq/ocpi-gateway) |
+| Serve the Versions and Credentials modules | Terminate TLS or call another party: [ocpigateway](https://github.com/evcorehq/ocpigateway) |
 | Hold the parties, their roles, endpoints and tokens | Serve Locations, Sessions, CDRs or another functional module: one repository each, `ocpi-module-<name>` |
-| Serve the Core API | Define the Core API: [ocpi-contract](https://github.com/evcorehq/ocpi-contract) |
+| Serve the Core API | Define the Core API: [ocpicontract](https://github.com/evcorehq/ocpicontract) |
 
 `ocpi` is one piece of the EVCore OCPI engine. Every piece can be
 used alone, by any project.
