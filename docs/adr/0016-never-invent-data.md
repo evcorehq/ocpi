@@ -25,9 +25,11 @@ object, not its conversion (2.1.1, Transport and format, PATCH).
 
 ## Decision
 
-- **Derive only what the specification gives.** The `total_cost` of a 2.1.1 CDR
-  excludes VAT (CDRs, 3.1 CDR Object), so it becomes `before_taxes` (2.3.0,
-  Types, Price class).
+- **Derive only what the specification gives.** OCPI 2.2 renamed the `auth_id` of
+  a Token to `contract_id` (2.3.0, Changelog), so one becomes the other. The
+  `total_cost` of a 2.1.1 CDR excludes only VAT (CDRs, 3.1 CDR Object), and
+  `before_taxes` excludes all taxes (2.3.0, Types, Price class). So the engine
+  converts it only for a CDR that is known to have no other tax.
 - **Look up what the engine knows.** The `auth_id` of a 2.1.1 CDR names one of our
   own Tokens. If exactly one Token has it, its `uid` and `type` are known.
 - **Leave the rest empty.** The engine stores no value, and the CSMS API lists the
