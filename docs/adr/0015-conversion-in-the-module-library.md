@@ -1,6 +1,6 @@
 # 0015. The library of a module converts between versions
 
-- Status: Proposal
+- Status: Accepted
 - Date: 2026-12-31
 - Settles: "at the edge" in [0002](0002-latest-version-first.md)
 

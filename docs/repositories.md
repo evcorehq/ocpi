@@ -20,7 +20,7 @@ A repository depends only on the layers above it.
 | 2. Types, one per version | `ocpi230types`, `ocpi221types`, `ocpi211types` |
 | 3. HTTP and JSON that all modules share, one per version | `ocpi230http`, `ocpi221http`, `ocpi211http` |
 | 4. Module libraries, one per module: its complete HTTP messages | `ocpilocations`, `ocpitokens` and seven more |
-| 5. Contracts | `ocpicontract`, between the engine and its modules; `ocpiapi`, between the engine and a CSMS (proposal) |
+| 5. Contracts | `ocpicontract`, between the engine and its modules; `ocpiapi`, between the engine and a CSMS |
 | 6. Help to write a module | `ocpisdk` |
 | 7. Programs | `ocpi`, `ocpigateway` and one `ocpi-module-<name>` per module |
 

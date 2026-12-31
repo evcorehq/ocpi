@@ -23,7 +23,7 @@ supersedes it, and set the old record's status to "Superseded by NNNN".
 | [0011](0011-one-repository-installs-the-engine.md) | One repository installs the engine: evcorehq/ocpi | Accepted |
 | [0012](0012-repository-names-without-hyphens.md) | The names of the Go repositories have no hyphens | Accepted |
 | [0013](0013-two-repositories-per-module.md) | Two repositories per module: a library and a program | Accepted |
-| [0014](0014-csms-api.md) | A CSMS uses the engine through ocpiapi | Proposal |
-| [0015](0015-conversion-in-the-module-library.md) | The library of a module converts between versions | Proposal |
-| [0016](0016-never-invent-data.md) | A missing field stays missing | Proposal |
-| [0017](0017-independent-engine-in-the-tests.md) | The end-to-end tests include an independent OCPI implementation | Proposal |
+| [0014](0014-csms-api.md) | A CSMS uses the engine through ocpiapi | Accepted |
+| [0015](0015-conversion-in-the-module-library.md) | The library of a module converts between versions | Accepted |
+| [0016](0016-never-invent-data.md) | A missing field stays missing | Accepted |
+| [0017](0017-independent-engine-in-the-tests.md) | The end-to-end tests include an independent OCPI implementation | Accepted |

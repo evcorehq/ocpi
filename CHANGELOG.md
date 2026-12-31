@@ -10,7 +10,7 @@ with the section names of Conventional Changelog. The project follows
 
 ### Documentation
 
-- Four proposals: the API for a CSMS, the conversion between versions, missing
+- Four decisions: the API for a CSMS, the conversion between versions, missing
   fields, and an independent implementation in the tests (ADR 0014 to 0017).
 - Each functional module has two repositories, a library and a program
   (ADR 0013). `docs/repositories.md` maps every repository of the engine.

@@ -1,6 +1,6 @@
 # 0016. A missing field stays missing
 
-- Status: Proposal
+- Status: Accepted
 - Date: 2026-12-31
 - Changes: "filled with defaults on the way in" in
   [0002](0002-latest-version-first.md), and the defaults in

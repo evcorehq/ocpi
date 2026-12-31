@@ -1,6 +1,6 @@
 # 0014. A CSMS uses the engine through ocpiapi
 
-- Status: Proposal
+- Status: Accepted
 - Date: 2026-12-31
 
 ## Context

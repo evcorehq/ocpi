@@ -1,6 +1,6 @@
 # 0017. The end-to-end tests include an independent OCPI implementation
 
-- Status: Proposal
+- Status: Accepted
 - Date: 2026-12-31
 - Adds to: [0009](0009-testing-policy-and-testkit.md)
 
