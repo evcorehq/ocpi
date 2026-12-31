@@ -2,6 +2,8 @@
 
 - Status: Accepted
 - Date: 2026-12-20
+- Changed by: [0013](0013-two-repositories-per-module.md): one messages library
+  for each module, not for each version
 
 ## Context
 

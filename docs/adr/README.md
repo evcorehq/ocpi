@@ -22,3 +22,4 @@ supersedes it, and set the old record's status to "Superseded by NNNN".
 | [0010](0010-golang-migrate.md) | golang-migrate runs the migrations | Accepted |
 | [0011](0011-one-repository-installs-the-engine.md) | One repository installs the engine: evcorehq/ocpi | Accepted |
 | [0012](0012-repository-names-without-hyphens.md) | The names of the Go repositories have no hyphens | Accepted |
+| [0013](0013-two-repositories-per-module.md) | Two repositories per module: a library and a program | Accepted |
