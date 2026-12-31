@@ -2,6 +2,8 @@
 
 - Status: Accepted
 - Date: 2026-12-20
+- Changed by: [0016](0016-never-invent-data.md): a missing field stays missing, without
+  a default
 
 ## Context
 

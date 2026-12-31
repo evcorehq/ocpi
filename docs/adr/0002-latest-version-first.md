@@ -2,6 +2,10 @@
 
 - Status: Accepted
 - Date: 2026-12-20
+- Changed by: [0016](0016-never-invent-data.md): a missing field stays missing, without
+  a default
+- Completed by: [0015](0015-conversion-in-the-module-library.md): the library of
+  each module converts between versions
 
 ## Context
 
