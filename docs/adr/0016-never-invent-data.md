@@ -32,8 +32,8 @@ object, not its conversion (2.1.1, Transport and format, PATCH).
   converts it only for a CDR that is known to have no other tax.
 - **Look up what the engine knows.** The `auth_id` of a 2.1.1 CDR names one of our
   own Tokens. If exactly one Token has it, its `uid` and `type` are known. The
-  comparison ignores case, because OCPI 2.2 says that this was always the idea
-  (2.3.0, Changelog). The engine keeps the case of the text that it received.
+  comparison is exact, because a string of 2.1.1 is case-sensitive (2.1.1, Types,
+  1.5 string type). The engine keeps the case of the text that it received.
 - **Leave the rest empty.** The engine stores no value, and the CSMS API lists the
   missing fields of the object. The list also gives each original field that the
   engine could not convert: its name, its value and its OCPI version. So a CSMS
