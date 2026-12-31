@@ -10,6 +10,8 @@ with the section names of Conventional Changelog. The project follows
 
 ### Documentation
 
+- The guides name the test levels that each command runs, the level of an
+  example, the lint rules that are off, and what a release needs.
 - Four decisions: the API for a CSMS, the conversion between versions, missing
   fields, and an independent implementation in the tests (ADR 0014 to 0017).
 - Each functional module has two repositories, a library and a program
