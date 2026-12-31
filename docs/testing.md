@@ -92,7 +92,9 @@ packages of their own. Run them with `make test-e2e`: `go test -tags=e2e ./...`
 also runs the other levels.
 
 One file holds tests of one level. A helper needed at two levels is declared
-in each file. Runnable examples (`example_*_test.go`) are unit tests.
+in each file. Runnable examples (`example_*_test.go`) are unit tests. An
+example that needs a fake or an import that unit tests may not have is a
+functional test (`example_*_functional_test.go`).
 
 The `testlevels` linter (from `evcorehq/testkit`, run in CI lint) fails a
 file that:
