@@ -36,7 +36,7 @@ repositories:
 
 | Repository | Holds |
 | --- | --- |
-| `ocpi<name>`, such as `ocpilocations` | The library: the requests of the module and their rules. It opens no connection and no database |
+| `ocpi<name>`, such as `ocpilocations` | The library: the requests and the responses of the module, as complete HTTP messages, and their rules. It opens no connection and no database |
 | `ocpi-module-<name>`, such as `ocpi-module-locations` | The program: the HTTP interfaces, the tables and the published views of the module |
 
 - **Names.** Other projects import the library, so its name has no hyphen
@@ -45,8 +45,13 @@ repositories:
 - **Versions.** The library holds one package for each OCPI version that has the
   module: `ocpi230`, `ocpi221` and `ocpi211`. So a module needs no new
   repository for an older version.
-- **Shared code.** The code for URLs, parameters and PATCH moves to
-  `ocpi230http`, as public API.
+- **No messages layer.** OCPP needs messages apart from their transport. OCPI is
+  a REST interface: the method, the URL, the headers and the body together are
+  the message. So the library of a module reads and writes all of them.
+- **HTTP.** `ocpi230http` keeps only what every module, the core and the gateway
+  share: the credentials token, the message IDs, the routing headers, the pages,
+  the response format, Versions, Credentials and the JSON. The shared code for
+  URLs, parameters and PATCH moves there, as public API.
 - **Types and HTTP.** They stay one library per version. The objects contain
   each other: a CDR holds tariffs, and a command holds a token.
 - **`ocpi230messages` ends.** Its packages move to the libraries with their
