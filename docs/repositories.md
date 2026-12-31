@@ -1,0 +1,73 @@
+# Repository map
+
+Every repository of the OCPI engine: what it holds, what it depends on and when
+it is needed. The reasons are in the decision records
+[0007](adr/0007-repositories-and-header-prefix.md),
+[0011](adr/0011-one-repository-installs-the-engine.md),
+[0012](adr/0012-repository-names-without-hyphens.md) and
+[0013](adr/0013-two-repositories-per-module.md).
+
+On 2026-12-31, 8 repositories exist and stay, 22 are missing, and
+`ocpi230messages` ends.
+
+## The layers
+
+A repository depends only on the layers above it.
+
+| Layer | Repositories |
+| --- | --- |
+| 1. Specification | `ocpi.md` |
+| 2. Types, one per version | `ocpi230types`, `ocpi221types`, `ocpi211types` |
+| 3. HTTP and JSON, one per version | `ocpi230http`, `ocpi221http`, `ocpi211http` |
+| 4. Module libraries, one per module | `ocpilocations`, `ocpitokens` and seven more |
+| 5. Contracts | `ocpicontract`, between the engine and its modules; `ocpiapi`, between the engine and a CSMS (proposal) |
+| 6. Help to write a module | `ocpisdk` |
+| 7. Programs | `ocpi`, `ocpigateway` and one `ocpi-module-<name>` per module |
+
+The programs do not import each other. They talk through the contracts and the
+published views of the database.
+
+## The nine modules
+
+| Module | Library | Program | In OCPI versions |
+| --- | --- | --- | --- |
+| Locations | `ocpilocations` | `ocpi-module-locations` | 2.3.0, 2.2.1, 2.1.1 |
+| Sessions | `ocpisessions` | `ocpi-module-sessions` | 2.3.0, 2.2.1, 2.1.1 |
+| CDRs | `ocpicdrs` | `ocpi-module-cdrs` | 2.3.0, 2.2.1, 2.1.1 |
+| Tariffs | `ocpitariffs` | `ocpi-module-tariffs` | 2.3.0, 2.2.1, 2.1.1 |
+| Tokens | `ocpitokens` | `ocpi-module-tokens` | 2.3.0, 2.2.1, 2.1.1 |
+| Commands | `ocpicommands` | `ocpi-module-commands` | 2.3.0, 2.2.1, 2.1.1 |
+| Charging Profiles | `ocpichargingprofiles` | `ocpi-module-chargingprofiles` | 2.3.0, 2.2.1 |
+| Hub Client Info | `ocpihubclientinfo` | `ocpi-module-hubclientinfo` | 2.3.0, 2.2.1 |
+| Invoice Reconciliation | `ocpiinvoicereconciliation` | `ocpi-module-invoicereconciliation` | 2.3.0 |
+
+Versions and Credentials have no repository of their own. The core, `ocpi`,
+serves both.
+
+Payments and Bookings are optional modules on separate branches of the
+specification. They are not in this map.
+
+## The repositories that exist
+
+| Repository | State | Next |
+| --- | --- | --- |
+| `ocpi.md` | The text of the three versions | Nothing |
+| `ocpi230types` | Complete | Nothing |
+| `ocpi230http` | Complete | The shared code of `ocpi230messages` |
+| `ocpicontract` | The contract, version 0 | The additions in [data-model.md](data-model.md) |
+| `ocpi` | Tooling and the migration runner | M2 |
+| `ocpigateway` | Tooling | M3 |
+| `ocpisdk` | Tooling | M4 |
+| `ocpi211types` | Empty | M7 |
+| `ocpi230messages` | Six modules merged, Hub Client Info in review | Its code moves, then it is archived |
+
+## The repositories to create
+
+| Order | Repositories | Needed for |
+| --- | --- | --- |
+| 1 | `ocpilocations` | The first move of code. It proves the layout before the others follow |
+| 2 | `ocpitokens`, `ocpitariffs`, `ocpisessions`, `ocpicdrs`, `ocpiinvoicereconciliation`, `ocpihubclientinfo` | The other code that exists |
+| 3 | `ocpiapi`, then `ocpi-module-locations` | M4 |
+| 4 | `ocpicommands`, `ocpichargingprofiles`, and the programs of the eight other modules | M5 |
+| 5 | `ocpi221types`, `ocpi221http` | M6 |
+| 6 | `ocpi211http` | M7 |

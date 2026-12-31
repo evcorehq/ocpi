@@ -10,6 +10,8 @@ with the section names of Conventional Changelog. The project follows
 
 ### Documentation
 
+- Each functional module has two repositories, a library and a program
+  (ADR 0013). `docs/repositories.md` maps every repository of the engine.
 - `CONTRIBUTING.md` says when the module path needs the major version, such as
   `/v2`.
 

@@ -6,6 +6,7 @@ This folder holds the documents that do not fit in godoc.
 | --- | --- |
 | [adr/](adr/README.md) | Architecture decision records: one file per decision |
 | [data-model.md](data-model.md) | The data model of the core, checked against OCPI 2.3.0, 2.2.1 and 2.1.1 |
+| [repositories.md](repositories.md) | Every repository of the engine, what it holds and the order to create the missing ones |
 | [testing.md](testing.md) | The testing policy: the test levels, what a change owes, and the tests of this repository |
 
 ## Engine decisions

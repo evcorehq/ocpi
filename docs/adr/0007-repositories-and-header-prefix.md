@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-12-20
 - Changed by: [0012](0012-repository-names-without-hyphens.md), which renames
-  three repositories
+  three repositories, and [0013](0013-two-repositories-per-module.md), which adds
+  a library for each module
 
 ## Context
 
