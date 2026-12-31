@@ -114,7 +114,7 @@ api-diff: ## List exported API changes compared with API_BASE (a git ref, defaul
 		git worktree remove --force reports/api-base; \
 		exit 0; \
 	fi; \
-	(cd reports/api-base && old_module=$$(GOWORK=off go list -m) && $(APIDIFF) -m -w ../api-base.export $$old_module); \
+	(cd reports/api-base && old_module=$$(GOWORK=off go list -m) && GOWORK=off $(APIDIFF) -m -w ../api-base.export $$old_module); \
 	status=$$?; \
 	if [ $$status -eq 0 ]; then $(APIDIFF) -m reports/api-base.export $(MODULE); status=$$?; fi; \
 	git worktree remove --force reports/api-base; \
@@ -144,7 +144,7 @@ lint-md: ## Run markdownlint (MARKDOWNLINT_VERSION, needs npx) on every Markdown
 format: ## Format Go code to maintain consistent styling across the codebase.
 	@rg --files -g '*.go' | xargs gci write
 	@rg --files -g '*.go' | xargs gofumpt -l -w
-	@rg --files -g '*.go' | xargs golines -w
+	@rg --files -g '*.go' | xargs golines -m 80 -w
 	@gofmt -w .
 
 ##@ Documentation
