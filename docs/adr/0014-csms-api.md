@@ -39,10 +39,19 @@ the OCPI engine, each module is a program of its own.
 - **One service per owner.** The core serves the connections. Each module serves
   its own objects, and a stream of the changes that other parties made.
 - **The CSMS decides.** It serves a Decider, which the modules call for real-time
-  authorization, commands and charging profiles. Without an answer in time, the
-  module refuses in the way that the specification gives.
+  authorization, commands and charging profiles. The next table says what the
+  module answers when the CSMS does not answer in time.
 - **Option A.** The CSMS talks to a second port of the gateway. That port
   accepts only the token of the CSMS, never a credentials token.
+
+| Request from the other party | Answer without the CSMS | Source, OCPI 2.3.0 Edition 2 |
+| --- | --- | --- |
+| A command | `REJECTED` | Commands, CommandResponseType |
+| A charging profile | `REJECTED` | ChargingProfiles, ChargingProfileResponseType |
+| Real-time authorization | OCPI status 3000, generic server error | Status codes, 3xxx: Server errors |
+
+No value of AllowedType (Tokens module) says "no answer". Any of them would be
+a statement about the Token that the CSMS did not make.
 
 ## Consequences
 

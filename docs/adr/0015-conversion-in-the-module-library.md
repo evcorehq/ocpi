@@ -20,17 +20,17 @@ does not know the objects of a module.
 
 ## Decision
 
-Option A. The library of a module converts its objects between 2.3.0 and each
-older version, in both directions.
+Option A. The library of a module reads, checks and writes the complete requests
+and responses of each version, and converts their objects between 2.3.0 and that
+version, in both directions. The program only chooses the version and calls the
+library.
 
-For a request from another party, the program of the module:
-
-1. reads the version in the header `Evcore-Ocpi-Version`;
-2. reads and checks the message with the package of that version;
-3. converts it to 2.3.0.
-
-For a request to another party, it does the same in the other order. It gets the
-version of the party from the Core API.
+| Message | Where the program gets the version | What the library does |
+| --- | --- | --- |
+| Request from another party | The header `Evcore-Ocpi-Version` | Reads and checks it, then converts it to 2.3.0 |
+| Our response to it | The same request | Converts the result to that version, then writes the response |
+| Request to another party | The Core API | Converts the object to that version, then writes the request |
+| Its response to us | The same request | Reads and checks it, then converts it to 2.3.0 |
 
 ## Consequences
 
