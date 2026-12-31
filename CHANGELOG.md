@@ -36,6 +36,12 @@ with the section names of Conventional Changelog. The project follows
 - `make api-diff`, the check for a breaking change in CI and the annotations of
   CI handle a base without a `go.mod`, a long list of commits and a file name
   with a comma.
+- A new major version, such as `/v2`, no longer stops the API check of CI and
+  `make api-diff`. They read the old module path from the old commit.
+- `scripts/release.sh` and the Release workflow succeed when the other one
+  creates the GitHub release first.
+- The release notes keep a link whose label and definition differ in case.
+- `make pkgsite` runs in the foreground, so it shows why it cannot start.
 
 ## [v0.1.0] - 2026-12-28
 
