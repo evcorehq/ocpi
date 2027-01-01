@@ -29,10 +29,12 @@ with the section names of Conventional Changelog. The project follows
   connection and the endpoint to use, direct before through a Hub.
 - The server for other platforms, with Versions and Credentials of OCPI 2.3.0. It
   checks the token before the path, and each registration gives a new token.
-- The Core API for the modules and the gateway: check a token, find a party, and
-  find the endpoint of a party.
+- The Core API. The gateway checks tokens, and finds parties and their endpoints.
+  A module finds parties.
 - Our side of the handshake: invite a platform, register with one, renew the
   tokens and end a connection.
+- The connections service of `ocpiapi`: our own roles, and invite, register,
+  renew, list and end a connection.
 
 ### Documentation
 
