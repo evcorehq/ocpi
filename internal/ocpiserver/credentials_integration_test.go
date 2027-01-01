@@ -358,7 +358,7 @@ func (c core) sendTwice(
 ) <-chan *httptest.ResponseRecorder {
 	t.Helper()
 
-	address := strings.Replace(c.platform, versionsPath, "/together", once)
+	body := c.fill(credentialsJSON("PLATFORM/together"))
 	answers := make(chan *httptest.ResponseRecorder, both)
 
 	for range both {
@@ -366,7 +366,7 @@ func (c core) sendTwice(
 			recorder := httptest.NewRecorder()
 			c.handler.ServeHTTP(recorder, newRequest(
 				t.Context(), method, credentialsPath, token,
-				credentialsJSON(address),
+				body,
 			))
 
 			answers <- recorder
