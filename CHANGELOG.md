@@ -20,6 +20,8 @@ with the section names of Conventional Changelog. The project follows
   refuses private addresses, redirects and answers above 1 MiB.
 - The PostgreSQL store, with the roles of this platform. sqlc generates its
   queries, and CI checks that the generated code is up to date (ADR 0022).
+- The private APIs run on one address: the connections service in gRPC and as
+  REST, and the Core API.
 - The store of the connections: both tokens of a platform, a registration and a
   renewal each change in one transaction.
 

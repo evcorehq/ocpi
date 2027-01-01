@@ -5,9 +5,12 @@ go 1.26.0
 require (
 	github.com/evcorehq/ocpi230http v0.5.0
 	github.com/evcorehq/ocpi230types v0.3.1
+	github.com/evcorehq/ocpiapi v0.0.0-20270101084920-c787f8c25629
 	github.com/evcorehq/testkit v0.1.2-0.20270101081946-4ed664336b49
 	github.com/golang-migrate/migrate/v4 v4.20.1
+	github.com/grpc-ecosystem/grpc-gateway/v2 v2.35.0
 	github.com/jackc/pgx/v5 v5.14.1
+	google.golang.org/grpc v1.86.0
 )
 
 require (
@@ -64,8 +67,12 @@ require (
 	go.opentelemetry.io/otel/metric v1.48.0 // indirect
 	go.opentelemetry.io/otel/trace v1.48.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
-	golang.org/x/crypto v0.58.0 // indirect
-	golang.org/x/sync v0.24.0 // indirect
-	golang.org/x/sys v0.49.0 // indirect
-	golang.org/x/text v0.43.0 // indirect
+	golang.org/x/crypto v0.61.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
+	google.golang.org/genproto/googleapis/api v0.0.0-20261214173527-5f09e1c32006 // indirect
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261208174415-ec42e8b014cb // indirect
+	google.golang.org/protobuf v1.36.12 // indirect
 )
