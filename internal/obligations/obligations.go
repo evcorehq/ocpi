@@ -56,6 +56,12 @@ func All() []Obligation {
 			Dir:  "internal/migrate",
 			Test: "TestUp_ConcurrentRunnersApplyOnce",
 		},
+		{
+			Kind: Invariant,
+			Rule: "a connection has one current token in each direction",
+			Dir:  "internal/migrations",
+			Test: "TestTables_OneCurrentToken",
+		},
 	}
 }
 
