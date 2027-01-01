@@ -83,6 +83,11 @@ linters:
             # The HTTP messages and the types of OCPI 2.3.0.
             - github.com/evcorehq/ocpi230http
             - github.com/evcorehq/ocpi230types
+            # The connections service, and what its generated code needs.
+            - github.com/evcorehq/ocpiapi
+            - github.com/grpc-ecosystem/grpc-gateway/v2
+            - google.golang.org/grpc
+            - google.golang.org/protobuf
             # The PostgreSQL driver, behind database/sql, and the migration
             # runner (ADR 0010).
             - github.com/jackc/pgx/v5
