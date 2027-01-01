@@ -73,7 +73,6 @@ The first release. The API can change in any version before v1.0.0.
 
 ### Build System
 
-- The integration tests run on PostgreSQL 16, the oldest supported version.
 - The links follow the new names of `ocpicontract`, `ocpigateway` and `ocpisdk`
   (ADR 0012).
 - Integration tests run on PostgreSQL 19 with `testdb` of testkit.

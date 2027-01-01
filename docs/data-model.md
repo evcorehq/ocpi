@@ -26,7 +26,7 @@ Everything else belongs to a connection.
 | `connection` | `id`, a UUID that the core makes | `versions_url` and `ocpi_version`, empty only while `PENDING`; `status` (`PENDING`, `REGISTERED`), `hub_country_code`, `hub_party_id`, `created_at` |
 | `connection_role` | `connection_id`, `country_code`, `party_id`, `role` | The business details of the role, with its logo |
 | `connection_endpoint` | `connection_id`, `identifier`, `role` | `url` |
-| `credentials_token` | `connection_id`, `direction` (`INCOMING`, `OUTGOING`), `state` (`CURRENT`, `PENDING`) | `hash` for `INCOMING`, unique; `sealed` for `OUTGOING`; never both (P1). `created_at` |
+| `credentials_token` | `id` | `connection_id`, `direction` (`INCOMING`, `OUTGOING`), `state` (`CURRENT`, `PENDING`). `hash` for `INCOMING`, unique; `sealed` for `OUTGOING`; never both (P1). `created_at` |
 | `own_role` | `country_code`, `party_id`, `role` | The business details of the role, with its logo |
 
 - A party is a pair of `country_code` and `party_id`. It has no table: it
@@ -61,14 +61,15 @@ specification gives its role no meaning.
 | The operator adds a platform that will call us | A `PENDING` connection, with one incoming token (`CREDENTIALS_TOKEN_A`) |
 | The operator gives us the token and URL of another platform | A `PENDING` connection, with its `versions_url` and one outgoing token |
 | POST or PUT is running | The new token is added as `PENDING`. The other platform already uses it to read our versions, so the core accepts both |
-| POST or PUT succeeds | In one transaction: the `PENDING` tokens become `CURRENT` and the old ones go; roles and endpoints are replaced; the status is `REGISTERED` |
+| POST or PUT succeeds | In one transaction: the new tokens become `CURRENT` and all others go; roles and endpoints are replaced; the status is `REGISTERED` |
 | POST fails | The `PENDING` connection goes, with its tokens |
-| PUT is refused | The `PENDING` token goes. The old one still works |
-| PUT gets no valid answer | The new token stays `PENDING`, because the other platform may use it already. The next renewal replaces it |
+| PUT is refused | The new token goes. The old one still works |
+| PUT gets no valid answer | The new token stays `PENDING`, because the other platform may use it already. It goes when a later POST or PUT succeeds, in either direction. A later PUT that is refused removes only its own token |
 | DELETE | The connection goes, with its roles, endpoints and tokens |
 
-The key of `credentials_token` allows one current token per connection and
-direction. This is the invariant "one active token per party" of
+A unique index on `credentials_token` allows one `CURRENT` token per connection
+and direction. There can be more than one `PENDING` token, one for each PUT
+without a valid answer. This is the invariant "one active token per party" of
 [testing.md](testing.md), and it owes a concurrent-writer test.
 
 ## One party, two connections

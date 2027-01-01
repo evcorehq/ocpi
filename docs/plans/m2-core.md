@@ -142,7 +142,7 @@ We register with another platform (we are the Sender):
 | POST gets no valid answer | The connection goes too, but the other platform may have registered us. Then our `CREDENTIALS_TOKEN_A` is no longer valid. `Register` reports that its operator must check, remove the connection and give a new token |
 | The core stops during a POST | The `PENDING` connection stays in the list. The operator deletes it |
 | PUT is refused | The new token goes. The old one still works |
-| PUT gets no valid answer | The new token stays `PENDING`, because the other platform may use it already. The next renewal replaces it |
+| PUT gets no valid answer | The new token stays `PENDING`, because the other platform may use it already. It goes when a later renewal succeeds, in either direction |
 | The core stops during a PUT | The same |
 
 When a PUT gets no valid answer, the other platform can have our new token while
@@ -150,8 +150,9 @@ we do not have its new one. Then our calls to it get 401 until it renews too, or
 both sides register again. `UpdateCredentials` reports this.
 
 Keeping that token changes [data-model.md](../data-model.md), where it goes in
-every case. While a PUT runs, a second one for that connection is refused. A
-`PENDING` token older than 2 minutes belongs to no running PUT.
+every case. A connection can have more than one `PENDING` token, and a refused
+PUT removes only its own. While a PUT runs, a second one for that connection is
+refused. A `PENDING` token older than 2 minutes belongs to no running PUT.
 
 The other platform chooses the URLs that we call. So the core refuses an address
 that is loopback, private or link-local, unless `OCPI_ALLOW_PRIVATE_ADDRESSES`
@@ -428,8 +429,8 @@ The errors are `ErrNoAnswer`, `ErrRefused` (with both status codes),
   connection. Our connection goes, and the error says what the other operator
   must do. It holds no token.
 - [ ] `TestUpdateCredentials_LostAnswer`: the fake platform saves the new token
-  and closes the connection. Both of our tokens still work, and the next renewal
-  replaces the `PENDING` one.
+  and closes the connection. Both of our tokens still work, also after a renewal
+  that is refused. A renewal that succeeds removes them.
 - [ ] `TestUpdateCredentials_Refused`: only the old token still works.
 - [ ] `TestService_Errors`: one case for each row of the gRPC status table.
 - [ ] `TestDeleteConnection_NoAnswer`: the connection goes, and the response
