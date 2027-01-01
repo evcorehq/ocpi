@@ -41,6 +41,8 @@ github.com/evcorehq/ocpi230types v0.3.1 h1:ZO1FUu6tY8XJn9M5QKB2Z3uYqNsETWSK/h06v
 github.com/evcorehq/ocpi230types v0.3.1/go.mod h1:RW8DikbmtU60i36vTGQejqubcXiJp8m6tyPp+UQ9xts=
 github.com/evcorehq/ocpiapi v0.0.0-20270101084920-c787f8c25629 h1:vSe3g5J2MXNNpUrqFA4yo9RupNUB1ouScP9Rqh0qj7s=
 github.com/evcorehq/ocpiapi v0.0.0-20270101084920-c787f8c25629/go.mod h1:WqVUvhlq4afHP4jm2Mt2z82et5UIzeRSjhmiIbxJ8IE=
+github.com/evcorehq/ocpicontract v0.1.0 h1:jnwdcDWC1087UL8r0MSFoAaJ41cR/9vEq0HOo5lP+II=
+github.com/evcorehq/ocpicontract v0.1.0/go.mod h1:c39V5R3upFfg6eaRR/qpig/41AbVcUP3HLgYnseLCOI=
 github.com/evcorehq/testkit v0.1.2-0.20270101081946-4ed664336b49 h1:V3+/UeBQvCoSnlwV1EZReH0pnPG++/ydW8Ev/zI9hVI=
 github.com/evcorehq/testkit v0.1.2-0.20270101081946-4ed664336b49/go.mod h1:W4dIwcoOR5WqKPsxDdiUzdub1jI7NEhjSbGppFpNiAE=
 github.com/felixge/httpsnoop v1.1.0 h1:3YtUj32ZZkqZtt3sZZsClsymw/QDuVfpNhoA31zeORc=

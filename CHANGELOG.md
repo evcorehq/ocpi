@@ -24,6 +24,8 @@ with the section names of Conventional Changelog. The project follows
   REST, and the Core API.
 - The store of the connections: both tokens of a platform, a registration and a
   renewal each change in one transaction.
+- The server for other platforms, with Versions and Credentials of OCPI 2.3.0. It
+  checks the token before the path, and each registration gives a new token.
 
 ### Documentation
 
