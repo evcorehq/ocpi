@@ -1,0 +1,17 @@
+# sqlc generates the Go code in internal/postgres/gen from the queries and the
+# migrations (ADR 0022). After a change, run "make sqlc" and commit the result.
+# CI checks that it is up to date.
+version: "2"
+sql:
+  - engine: postgresql
+    schema: internal/migrations
+    queries: internal/postgres/queries
+    gen:
+      go:
+        package: gen
+        out: internal/postgres/gen
+        sql_package: database/sql
+        overrides:
+          # An ID is text in Go, so the core needs no module for UUIDs.
+          - db_type: uuid
+            go_type: string

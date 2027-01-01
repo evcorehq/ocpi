@@ -24,6 +24,8 @@ TESTLEVELS ?= go run github.com/evcorehq/testkit/cmd/testlevels@$(TESTKIT_VERSIO
 # pkgreadme writes and checks the README of each package.
 PKGREADME_VERSION ?= v0.0.0-20261228164303-c4f7300aeef0
 PKGREADME ?= go run github.com/evcorehq/testkit/cmd/pkgreadme@$(PKGREADME_VERSION)
+# sqlc generates internal/postgres/gen (docs/adr/0022).
+SQLC_VERSION ?= v1.31.1
 # markdownlint-cli version for lint-md, the same as in CI.
 MARKDOWNLINT_VERSION ?= 0.45.0
 
@@ -151,10 +153,13 @@ format: ## Format Go code to maintain consistent styling across the codebase.
 readmes: ## Write the README of each package inside the module from its Go comments and examples.
 	@$(PKGREADME) .
 
+sqlc: ## Generate the Go code of the SQL queries. Commit the result.
+	@go run github.com/sqlc-dev/sqlc/cmd/sqlc@$(SQLC_VERSION) generate
+
 pkgsite: ## Run a local pkgsite server to browse Go documentation, until Ctrl-C.
 	@echo "Stopping any running pkgsite processes..."
 	@pkill pkgsite || true
 	@echo "Starting pkgsite. Open http://localhost:8080/$(MODULE)"
 	@pkgsite -http=:8080 .
 
-.PHONY: help build test check test-unit test-functional test-integration test-e2e test-race test-coverage test-coverage-html test-example test-fuzz test-bench test-scripts api-diff release-check lint lint-levels lint-readmes lint-md format readmes pkgsite
+.PHONY: help build test check test-unit test-functional test-integration test-e2e test-race test-coverage test-coverage-html test-example test-fuzz test-bench test-scripts api-diff release-check lint lint-levels lint-readmes lint-md format readmes sqlc pkgsite

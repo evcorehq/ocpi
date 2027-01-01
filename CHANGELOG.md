@@ -14,6 +14,8 @@ with the section names of Conventional Changelog. The project follows
 - The rules of a connection: its roles, its endpoints, and the one that belongs to
   a party.
 - The tables of the connections to other platforms.
+- The PostgreSQL store, with the roles of this platform. sqlc generates its
+  queries, and CI checks that the generated code is up to date (ADR 0022).
 
 ### Documentation
 
