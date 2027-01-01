@@ -21,6 +21,9 @@ import (
 // wantUpdate is the message of a test whose update got another error.
 const wantUpdate = "Update: %v, want %v"
 
+// newToken is the advice after a registration without a valid answer.
+const newToken = "give a new token"
+
 // Two cores register, renew from both sides, and end the connection: the use
 // cases of the Credentials module (OCPI 2.3.0 Edition 2, Credentials).
 func TestHandshake_TwoCores(t *testing.T) {
@@ -154,15 +157,18 @@ func TestRegister_Fails(t *testing.T) {
 		want   error
 		advice string
 	}{
-		"lost":    {lose, peer.ErrNoAnswer, "give a new token"},
+		"lost":    {lose, peer.ErrNoAnswer, newToken},
 		"refused": {refuse, peer.ErrRefused, ""},
 		"a wrong party": {
 			func(writer http.ResponseWriter, request *http.Request) {
-				respond(writer, request, `{"status_code":1000,`+
+				respond(writer, request, success+
 					`"data":{"token":"a","url":"https://$HOST","roles":[{`+
 					`"role":"CPO","party_id":"T-M","country_code":"NL",`+
 					`"business_details":{"name":"A"}}]},`)
-			}, peer.ErrNoAnswer, "give a new token",
+			}, peer.ErrNoAnswer, newToken,
+		},
+		"no versions at the URL in its credentials": {
+			acceptWith("/gone"), peer.ErrNoAnswer, newToken,
 		},
 		"the operator removes the connection": {
 			func(writer http.ResponseWriter, request *http.Request) {
@@ -188,6 +194,36 @@ func TestRegister_Fails(t *testing.T) {
 
 		wantNoToken(t, err, append(platform.received, tokenA)...)
 		core.wantNoConnection(t)
+	}
+}
+
+// The platform can answer with another versions URL than the one that its
+// operator gave us. The endpoints that we keep are those of that URL.
+func TestRegister_AnotherURL(t *testing.T) {
+	t.Parallel()
+
+	core, platform := newCore(t, theParty), newPlatform(t)
+	platform.answer = acceptWith(movedPath)
+
+	registered := core.registerWith(t, platform)
+	wantMoved(t, registered)
+	wantMoved(t, must[registry.Connection](t)(
+		core.sender.Update(t.Context(), registered.ID),
+	))
+}
+
+// wantMoved checks that the connection has the second versions endpoint.
+func wantMoved(t *testing.T, connection registry.Connection) {
+	t.Helper()
+
+	for _, endpoint := range connection.Endpoints {
+		if !strings.HasSuffix(endpoint.Url.Value(), movedCredentials) {
+			t.Errorf("the endpoint is %s", endpoint.Url)
+		}
+	}
+
+	if !strings.HasSuffix(connection.VersionsURL, movedPath) {
+		t.Errorf("the versions URL is %s", connection.VersionsURL)
 	}
 }
 

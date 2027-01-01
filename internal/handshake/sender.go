@@ -106,7 +106,8 @@ func (s Sender) Invite(ctx context.Context) (Invitation, error) {
 //   - the errors of the package peer if the platform refuses, or gives no valid
 //     answer.
 //
-// After an error we have no connection.
+// After each of them we have no connection. An error of our database can also
+// come after the registration: then the list of connections shows it.
 func (s Sender) Register(
 	ctx context.Context,
 	versionsURL ocpi230types.URL,
@@ -245,7 +246,7 @@ func (s Sender) remove(ctx context.Context, connectionID string) error {
 
 // save completes a POST or a PUT. The platform accepted our credentials, so
 // every error is a [peer.ErrNoAnswer]: both sides can differ now.
-func (Sender) save(
+func (s Sender) save(
 	ctx context.Context,
 	connectionID string,
 	details peer.Details,
@@ -256,6 +257,18 @@ func (Sender) save(
 	err := check(theirs)
 	if err != nil {
 		return fmt.Errorf("%w: %w", peer.ErrNoAnswer, err)
+	}
+
+	// The endpoints that we keep belong to the URL that we keep.
+	if theirs.Url.Value() != details.Versions.Value() {
+		details, err = s.client.Discover(ctx, theirs.Url, theirs.Token)
+		if err != nil {
+			// Only a text, because the platform did not refuse our request.
+			return fmt.Errorf(
+				"%w: the URL in its credentials: %s",
+				peer.ErrNoAnswer, err.Error(),
+			)
+		}
 	}
 
 	hash := tokens.Hash(ours)

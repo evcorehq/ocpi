@@ -17,6 +17,12 @@ import (
 const (
 	versionsPath    = "/versions"
 	credentialsPath = "/credentials"
+	// movedPath is a second versions endpoint, with endpoints of its own.
+	movedPath        = "/moved"
+	movedCredentials = "/new/credentials"
+
+	// success is the start of an answer.
+	success = `{"status_code":1000,`
 )
 
 // platform is another platform that accepts our credentials. Its field answer
@@ -49,12 +55,20 @@ func (p *platform) ServeHTTP(
 ) {
 	switch request.URL.Path {
 	case versionsPath:
-		respond(writer, request, `{"status_code":1000,`+
+		respond(writer, request, success+
 			`"data":[{"version":"2.3.0","url":"https://$HOST/details"}],`)
-	case credentialsPath:
+	case movedPath:
+		respond(writer, request, success+
+			`"data":[{"version":"2.3.0","url":"https://$HOST/new/details"}],`)
+	case "/new/details":
+		respond(writer, request, success+
+			`"data":{"version":"2.3.0","endpoints":[{"identifier":`+
+			`"credentials","role":"SENDER",`+
+			`"url":"https://$HOST`+movedCredentials+`"}]},`)
+	case credentialsPath, movedCredentials:
 		p.serveCredentials(writer, request)
 	default:
-		respond(writer, request, `{"status_code":1000,`+
+		respond(writer, request, success+
 			`"data":{"version":"2.3.0","endpoints":[{"identifier":`+
 			`"credentials","role":"SENDER",`+
 			`"url":"https://$HOST/credentials"}]},`)
@@ -83,10 +97,17 @@ func (p *platform) serveCredentials(
 
 // accept answers with the credentials of the platform.
 func accept(writer http.ResponseWriter, request *http.Request) {
-	respond(writer, request, `{"status_code":1000,"data":{`+
-		`"token":"`+tokenC+`","url":"https://$HOST/versions","roles":[{`+
-		`"role":"CPO","party_id":"TNM","country_code":"NL",`+
-		`"business_details":{"name":"A"}}]},`)
+	acceptWith(versionsPath)(writer, request)
+}
+
+// acceptWith returns an answer with the path of a versions endpoint.
+func acceptWith(path string) http.HandlerFunc {
+	return func(writer http.ResponseWriter, request *http.Request) {
+		respond(writer, request, success+`"data":{`+
+			`"token":"`+tokenC+`","url":"https://$HOST`+path+`","roles":[{`+
+			`"role":"CPO","party_id":"TNM","country_code":"NL",`+
+			`"business_details":{"name":"A"}}]},`)
+	}
 }
 
 // refuse answers with an error.

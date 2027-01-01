@@ -55,6 +55,8 @@ func (RefusedError) Unwrap() error { return ErrRefused }
 
 // Details is what the other platform offers for OCPI 2.3.0.
 type Details struct {
+	// Versions is the URL of its versions endpoint.
+	Versions ocpi230types.URL
 	// Credentials is the URL of its Credentials module.
 	Credentials ocpi230types.URL
 	// Endpoints has every endpoint, as the platform lists it.
@@ -90,7 +92,9 @@ func (c Client) Discover(
 	for _, endpoint := range endpoints {
 		if endpoint.Identifier == ocpi230http.ModuleIDCredentials {
 			return Details{
-				Credentials: endpoint.Url, Endpoints: endpoints,
+				Versions:    versions,
+				Credentials: endpoint.Url,
+				Endpoints:   endpoints,
 			}, nil
 		}
 	}
