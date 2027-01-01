@@ -29,8 +29,10 @@ To move an operator:
 
 1. The old install stops accepting writes for this operator, and answers them with
    an error.
-2. Its data and tokens go to the new install.
-3. The DNS record of its host name changes. Until each platform sees the change,
+2. It waits until the writes that it already accepted end, also those in a
+   module. A write that does not end in time gets an error and changes nothing.
+3. The data and tokens of the operator go to the new install.
+4. The DNS record of its host name changes. Until each platform sees the change,
    the old install goes on refusing writes, or forwards the requests to the new
    one.
 

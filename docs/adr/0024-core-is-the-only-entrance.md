@@ -5,7 +5,8 @@
 - Changes: the gateway as a program of its own in
   [0004](0004-gateway-carries-both-directions.md), the address of the CSMS in
   [0014](0014-csms-api.md), and the gateway in
-  [0011](0011-one-repository-installs-the-engine.md)
+  [0011](0011-one-repository-installs-the-engine.md) and
+  [0018](0018-core-calls-platforms-in-the-handshake.md)
 
 ## Context
 
@@ -18,8 +19,8 @@ open for days. OCPI is plain HTTP requests. A restart of one core instance behin
 a load balancer interrupts only the requests that it is handling. The sender can
 repeat them, but OCPI does not require it. The result of a command can then get
 lost, and its sender waits until the timeout (2.3.0 and 2.2.1, Commands,
-"CommandResponse Object"). So an instance finishes its open requests before it
-stops.
+"CommandResponse Object"). So an instance that stops waits for its
+open requests, up to a time limit.
 
 The maintainer described the engine on 2027-01-01 as an API gateway: the core
 manages everything and scales in its own cluster, and each module has a URL and

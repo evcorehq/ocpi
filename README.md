@@ -6,7 +6,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 `ocpi` is the core of the EVCore OCPI engine: Versions, Credentials, the
-party registry and the Core API that the gateway and the modules call.
+party registry and the Core API that the modules call. It is the only entrance
+for other platforms.
 
 > **Status:** in development, before v1.0.0. The API can change in any
 > commit. [CHANGELOG.md](CHANGELOG.md) lists each change.
@@ -21,12 +22,13 @@ modules of OCPI, Versions and Credentials, and the Core API of the
 The core keeps no state in memory. Everything is in PostgreSQL, so any
 number of core instances can run behind one address.
 
-The core speaks OCPI 2.3.0. The gateway and the modules are not there yet, so
-platforms can register with each other, and not more.
+The core speaks OCPI 2.3.0. It does not forward requests to modules yet
+([ADR 0024](docs/adr/0024-core-is-the-only-entrance.md)), so platforms can
+register with each other, and not more.
 
 | It does | It never does, and where that lives |
 | --- | --- |
-| Serve the Versions and Credentials modules | Terminate TLS, or call another party outside the handshake: [ocpigateway](https://github.com/evcorehq/ocpigateway) |
+| Serve the Versions and Credentials modules | Terminate TLS: a proxy or a load balancer in front of the core |
 | Hold the parties, their roles, endpoints and tokens | Serve Locations, Sessions, CDRs or another functional module: one repository each, `ocpi-module-<name>` |
 | Serve the Core API | Define the Core API: [ocpicontract](https://github.com/evcorehq/ocpicontract) |
 
@@ -49,7 +51,7 @@ docker compose up --build --wait
 | Address | For | Serves |
 | --- | --- | --- |
 | `127.0.0.1:8180` | Other platforms | Versions and Credentials. Put a proxy with TLS in front of it, at `OCPI_PUBLIC_URL` |
-| `127.0.0.1:8181` | Your CSMS, the gateway and the modules | The [connections service](https://github.com/evcorehq/ocpiapi) in REST and gRPC, and the Core API. Keep it private |
+| `127.0.0.1:8181` | Your CSMS and the modules | The [connections service](https://github.com/evcorehq/ocpiapi) in REST and gRPC, and the Core API. Keep it private |
 
 Say who you are, and invite another platform:
 
