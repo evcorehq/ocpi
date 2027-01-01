@@ -26,6 +26,7 @@ import (
 const (
 	theParty   = "TNM"
 	otherParty = "SND"
+	unknownID  = "00000000-0000-4000-8000-000000000000"
 
 	// The token that our operator gave the other platform, and the one of the
 	// other platform for us.
@@ -50,6 +51,7 @@ func must[T any](t *testing.T) func(value T, err error) T {
 
 // core is one instance of the core.
 type core struct {
+	sender      handshake.Sender
 	receiver    handshake.Receiver
 	store       *postgres.Store
 	versionsURL ocpi230types.URL
@@ -107,6 +109,9 @@ func instanceOn(t *testing.T, database *sql.DB) core {
 	)
 
 	return core{
+		sender: handshake.NewSender(
+			store, client, versionsURL, rand.Reader,
+		),
 		receiver:    receiver,
 		store:       store,
 		versionsURL: versionsURL,

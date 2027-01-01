@@ -31,6 +31,8 @@ with the section names of Conventional Changelog. The project follows
   checks the token before the path, and each registration gives a new token.
 - The Core API for the modules and the gateway: check a token, find a party, and
   find the endpoint of a party.
+- Our side of the handshake: invite a platform, register with one, renew the
+  tokens and end a connection.
 
 ### Documentation
 

@@ -212,6 +212,7 @@ func TestDiscover(t *testing.T) {
 	}
 
 	want := peer.Details{
+		Versions:    urlOf(t, host+versionsPath),
 		Credentials: urlOf(t, host+credentialsPath),
 		Endpoints: []ocpi230http.Endpoint{{
 			Identifier: ocpi230http.ModuleIDLocations,
