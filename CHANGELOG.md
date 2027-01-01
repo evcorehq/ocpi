@@ -27,6 +27,8 @@ with the section names of Conventional Changelog. The project follows
   both work until the other platform accepts the new one.
 - The connections are listed in pages, and the search for a party gives the
   connection and the endpoint to use, direct before through a Hub.
+- The Core API for the modules and the gateway: check a token, find a party, and
+  find the endpoint of a party.
 
 ### Documentation
 

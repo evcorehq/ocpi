@@ -51,6 +51,7 @@ modules:
 | [`github.com/evcorehq/ocpi230types`](https://github.com/evcorehq/ocpi230types) | The types of OCPI 2.3.0 |
 | [`github.com/evcorehq/ocpiapi`](https://github.com/evcorehq/ocpiapi) | The connections service for an operator and a CSMS ([ADR 0014](docs/adr/0014-csms-api.md)) |
 | [`google.golang.org/grpc`](https://github.com/grpc/grpc-go), [`google.golang.org/protobuf`](https://github.com/protocolbuffers/protobuf-go), [`github.com/grpc-ecosystem/grpc-gateway/v2`](https://github.com/grpc-ecosystem/grpc-gateway) | Serve the connections service in gRPC and REST |
+| [`github.com/evcorehq/ocpicontract`](https://github.com/evcorehq/ocpicontract) | The module configuration, and the contract of the Core API |
 | [`github.com/jackc/pgx/v5`](https://github.com/jackc/pgx) | PostgreSQL driver, behind `database/sql` |
 | [`github.com/golang-migrate/migrate/v4`](https://github.com/golang-migrate/migrate) | Runs the migrations ([ADR 0010](docs/adr/0010-golang-migrate.md)) |
 | [`github.com/evcorehq/testkit`](https://github.com/evcorehq/testkit) | Tests only: a PostgreSQL 16 database for each integration test |
