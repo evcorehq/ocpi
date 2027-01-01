@@ -5,6 +5,7 @@ package coreapi_test
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"reflect"
 	"regexp"
 	"slices"
@@ -73,6 +74,10 @@ func (c contract) faults(rule schema, path string, value any) []string {
 	case bool:
 		return wantType(rule, path, "boolean")
 	case float64:
+		if value != math.Trunc(value) {
+			return []string{path + ": a fraction"}
+		}
+
 		return wantType(rule, path, "integer")
 	default:
 		return []string{path + ": null"}

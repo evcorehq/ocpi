@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"regexp"
 	"slices"
@@ -170,9 +171,11 @@ func readToken(
 		}
 	)
 
-	err := json.NewDecoder(
-		http.MaxBytesReader(nil, request.Body, maxBody),
-	).Decode(&body)
+	text, err := io.ReadAll(http.MaxBytesReader(nil, request.Body, maxBody))
+	if err == nil {
+		err = json.Unmarshal(text, &body)
+	}
+
 	if err != nil || body.Token == "" {
 		// The cause can repeat the body, and so the token.
 		return none, errBody

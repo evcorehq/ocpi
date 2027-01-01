@@ -208,6 +208,26 @@ func TestTokenCheck(t *testing.T) {
 		http.StatusOK, `"registered":false`)
 }
 
+// The body is one JSON document. Nothing may follow it but white space.
+func TestTokenCheck_OneDocument(t *testing.T) {
+	t.Parallel()
+
+	api := withPlatform(t)
+
+	for after, want := range map[string]int{
+		"\n": http.StatusOK,
+		"{}": http.StatusBadRequest,
+		"x":  http.StatusBadRequest,
+	} {
+		got := call(api, http.MethodPost, checksPath, gatewayToken,
+			check(newToken)+after)
+		if got.Code != want {
+			t.Errorf("with %q after the body: status %d, want %d",
+				after, got.Code, want)
+		}
+	}
+}
+
 // The text of a fault of ours goes only to the log.
 func TestServer_InternalError(t *testing.T) {
 	t.Parallel()
