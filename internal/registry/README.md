@@ -19,8 +19,10 @@ It knows no HTTP and no SQL. docs/data-model.md describes the model.
 | [`CheckRoles`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/registry#CheckRoles) | CheckRoles returns an ErrRole for a party whose country code is not two letters, or whose party ID is not three letters or digits. |
 | [`Endpoints`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/registry#Endpoints) | Endpoints returns the endpoints to store from the list of a platform. |
 | [`Connection`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/registry#Connection) | Connection is the registration with one other platform. |
-| [`Choose`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/registry#Choose) | Choose returns the connection for the party, or false when there is none: a direct connection wins over a Hub, then the oldest one wins. |
+| [`Best`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/registry#Best) | Best returns the connections to use for the party, the oldest one first. |
+| [`Position`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/registry#Position) | Position is a place in the list of connections: after the connection with this time and this ID. |
 | [`Registration`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/registry#Registration) | Registration is what a successful POST or PUT of the Credentials module changes at once. |
+| [`Route`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/registry#Route) | Route is what a call to one interface of a party needs, next to the token of the connection. |
 | [`Status`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/registry#Status) | Status is the state of a connection. |
 | [`StatusPending`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/registry#StatusPending) | StatusPending means that the registration is not complete. |
 | [`StatusRegistered`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/registry#StatusRegistered) | StatusRegistered means that both platforms can call each other. |

@@ -21,11 +21,13 @@ const (
 	// early and late are the ages of two connections.
 	early = 1
 	late  = 2
+
+	none = 0
 )
 
 // A direct connection wins over a Hub, then the oldest one wins
 // (docs/data-model.md, P4).
-func TestChoose(t *testing.T) {
+func TestBest(t *testing.T) {
 	t.Parallel()
 
 	hub := partyOf(t, netherlands, hubID)
@@ -41,28 +43,32 @@ func TestChoose(t *testing.T) {
 	tests := map[string]struct {
 		party      ocpi230http.Party
 		candidates []registry.Connection
-		want       string
+		want       []string
 	}{
-		"none":    {partyOf(t, netherlands, wanted), nil, ""},
-		"one":     {partyOf(t, netherlands, wanted), list(direct), direct.ID},
-		"the hub": {hub, list(younger, oldHub), oldHub.ID},
+		"none":    {partyOf(t, netherlands, wanted), nil, nil},
+		"one":     {partyOf(t, netherlands, wanted), list(direct), ids(direct)},
+		"the hub": {hub, list(younger, oldHub), ids(oldHub, younger)},
 		"direct before an older hub": {
 			partyOf(t, netherlands, wanted),
-			list(behindHub, lateDirect), lateDirect.ID,
+			list(behindHub, lateDirect), ids(lateDirect),
 		},
 		"the older direct one": {
 			partyOf(t, netherlands, wanted),
-			list(younger, direct), direct.ID,
+			list(younger, direct), ids(direct, younger),
 		},
 		"never a pending one": {
 			partyOf(t, netherlands, wanted),
-			list(pending, younger), younger.ID,
+			list(pending, younger), ids(younger),
 		},
 		"only a pending one": {
-			partyOf(t, netherlands, wanted), list(pending), "",
+			partyOf(t, netherlands, wanted), list(pending), nil,
 		},
 		"the same age": {
-			partyOf(t, netherlands, wanted), list(direct, same), same.ID,
+			partyOf(
+				t,
+				netherlands,
+				wanted,
+			), list(direct, same), ids(same, direct),
 		},
 	}
 
@@ -70,10 +76,9 @@ func TestChoose(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			got, isFound := registry.Choose(test.candidates, test.party)
-			if got.ID != test.want || isFound != (test.want != "") {
-				t.Errorf("Choose = %q, %t, want %q",
-					got.ID, isFound, test.want)
+			got := ids(registry.Best(test.candidates, test.party)...)
+			if !slices.Equal(got, test.want) {
+				t.Errorf("Best = %q, want %q", got, test.want)
 			}
 		})
 	}
@@ -166,6 +171,15 @@ func TestEndpoints(t *testing.T) {
 
 func list(connections ...registry.Connection) []registry.Connection {
 	return connections
+}
+
+func ids(connections ...registry.Connection) []string {
+	found := make([]string, none, len(connections))
+	for _, connection := range connections {
+		found = append(found, connection.ID)
+	}
+
+	return found
 }
 
 // connection returns a registered connection. A larger age is a later one.
