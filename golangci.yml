@@ -80,6 +80,8 @@ linters:
             # prefix that also admits ocpigateway and every other piece.
             - github.com/evcorehq/ocpi$
             - github.com/evcorehq/ocpi/
+            # The HTTP messages of OCPI 2.3.0.
+            - github.com/evcorehq/ocpi230http
             # The PostgreSQL driver, behind database/sql, and the migration
             # runner (ADR 0010).
             - github.com/jackc/pgx/v5

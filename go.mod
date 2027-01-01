@@ -3,6 +3,7 @@ module github.com/evcorehq/ocpi
 go 1.26.0
 
 require (
+	github.com/evcorehq/ocpi230http v0.5.0
 	github.com/evcorehq/testkit v0.1.2-0.20270101081946-4ed664336b49
 	github.com/golang-migrate/migrate/v4 v4.20.1
 	github.com/jackc/pgx/v5 v5.14.1
@@ -23,6 +24,7 @@ require (
 	github.com/docker/go-connections v0.8.2 // indirect
 	github.com/docker/go-units v0.5.0 // indirect
 	github.com/ebitengine/purego v0.10.1 // indirect
+	github.com/evcorehq/ocpi230types v0.3.1 // indirect
 	github.com/felixge/httpsnoop v1.1.0 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
