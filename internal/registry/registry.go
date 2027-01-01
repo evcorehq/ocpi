@@ -16,8 +16,8 @@ import (
 	"github.com/evcorehq/ocpi230http"
 )
 
-// equal is the result of a comparison of two equal values.
-const equal = 0
+// none is the length of an empty list.
+const none = 0
 
 // Status is the state of a connection.
 type Status string
@@ -62,6 +62,13 @@ type Connection struct {
 	CreatedAt time.Time
 }
 
+// Position is a place in the list of connections: after the connection with
+// this time and this ID. The zero value is the start of the list.
+type Position struct {
+	CreatedAt time.Time
+	ID        string
+}
+
 // TokenHash is the hash of one of our own tokens.
 type TokenHash = [32]byte
 
@@ -84,48 +91,45 @@ type Registration struct {
 	Incoming TokenHash
 }
 
-// Choose returns the connection for the party, or false when there is none: a
-// direct connection wins over a Hub, then the oldest one wins. The candidates
-// must all have the party. A pending connection never wins.
-func Choose(
+// Route is what a call to one interface of a party needs, next to the token of
+// the connection.
+type Route struct {
+	ConnectionID string
+	Version      ocpi230http.VersionNumber
+	Endpoint     ocpi230http.Endpoint
+}
+
+// Best returns the connections to use for the party, the oldest one first. They
+// are the direct ones, or those with a Hub when there is no direct one. The
+// candidates must all have the party. A pending connection is never there.
+func Best(
 	candidates []Connection, party ocpi230http.Party,
-) (Connection, bool) {
-	var (
-		best    Connection
-		isFound bool
-	)
+) []Connection {
+	var direct, behindHub []Connection
 
 	for _, candidate := range candidates {
-		if candidate.Status == StatusRegistered &&
-			(!isFound || isBefore(candidate, best, party)) {
-			best, isFound = candidate, true
+		switch {
+		case candidate.Status != StatusRegistered:
+		case candidate.Hub == nil || candidate.Hub.Equal(party):
+			direct = append(direct, candidate)
+		default:
+			behindHub = append(behindHub, candidate)
 		}
 	}
 
-	return best, isFound
-}
-
-// isBefore reports whether one is a better connection for the party than other.
-func isBefore(one, other Connection, party ocpi230http.Party) bool {
-	return cmp.Or(
-		cmp.Compare(steps(one, party), steps(other, party)),
-		one.CreatedAt.Compare(other.CreatedAt),
-		cmp.Compare(one.ID, other.ID),
-	) < equal
-}
-
-// steps returns the number of platforms between us and the party.
-func steps(connection Connection, party ocpi230http.Party) int {
-	const (
-		direct = iota
-		behindHub
-	)
-
-	if connection.Hub == nil || connection.Hub.Equal(party) {
-		return direct
+	best := direct
+	if len(best) == none {
+		best = behindHub
 	}
 
-	return behindHub
+	slices.SortFunc(best, func(one, other Connection) int {
+		return cmp.Or(
+			one.CreatedAt.Compare(other.CreatedAt),
+			cmp.Compare(one.ID, other.ID),
+		)
+	})
+
+	return best
 }
 
 // The forms of ISO 3166 alpha-2 and ISO 15118, which the spec names (OCPI 2.3.0
