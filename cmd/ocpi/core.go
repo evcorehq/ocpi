@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"database/sql"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -32,6 +33,10 @@ const (
 	maxConnections = 40
 	// maxIdleTime is how long a connection stays open without a query.
 	maxIdleTime = time.Minute
+)
+
+var errDatabaseURL = errors.New(
+	"OCPI_DATABASE_URL: want the connection URL of a PostgreSQL database",
 )
 
 // run starts the core, and returns when ctx is done or when it fails.
@@ -157,8 +162,8 @@ func readModules(path string) ([]ocpicontract.ModuleInterface, error) {
 func openDatabase(address string) (*sql.DB, error) {
 	config, err := pgx.ParseConfig(address)
 	if err != nil {
-		// pgx leaves the password out of its text.
-		return nil, fmt.Errorf("database: %w", err)
+		// Without the error of pgx, because its text can have the password.
+		return nil, errDatabaseURL
 	}
 
 	database := stdlib.OpenDB(*config)

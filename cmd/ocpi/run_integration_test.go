@@ -16,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -33,6 +34,10 @@ const (
 	envAPIAddress = "OCPI_API_LISTEN_ADDRESS"
 
 	scheme = "http://"
+	// one result fits in the channel of a goroutine.
+	one = 1
+	// noAnswer is the code of a request without an answer.
+	noAnswer = 0
 
 	// ownerOnly lets only the owner read and change a file.
 	ownerOnly = 0o600
@@ -48,9 +53,9 @@ const (
 
 // program is a running core.
 type program struct {
-	// stop is the signal. ended gets the result of run.
-	stop  context.CancelFunc
-	ended chan error
+	// stop is the signal. end also waits, and returns the result of run.
+	stop context.CancelFunc
+	end  func() error
 	// public and api are the URLs of the two addresses.
 	public, api string
 	lookup      func(name string) (string, bool)
@@ -125,7 +130,15 @@ func start(t *testing.T, changes map[string]string) program {
 	ctx, stop := context.WithCancel(t.Context())
 	reader, writer := io.Pipe()
 	lookup := environment(t, changes)
-	ended := make(chan error)
+	ended := make(chan error, one)
+	end := sync.OnceValue(func() error {
+		stop()
+
+		return <-ended
+	})
+
+	// The database goes away only after the end of the core.
+	t.Cleanup(func() { _ = end() })
 
 	go func() {
 		err := run(ctx, lookup, writer)
@@ -149,19 +162,24 @@ func start(t *testing.T, changes map[string]string) program {
 			go func() { _, _ = io.Copy(io.Discard, reader) }()
 
 			return program{
-				stop: stop, ended: ended, lookup: lookup,
+				stop: stop, end: end, lookup: lookup,
 				public: scheme + line.Public, api: scheme + line.API,
 			}
 		}
 	}
 
-	stop()
-
 	var none program
 
-	t.Fatalf("the core did not start: %v", <-ended)
+	t.Fatalf("the core did not start: %v", end())
 
 	return none
+}
+
+// answer is the answer to a request, or the error of the client.
+type answer struct {
+	code int
+	text string
+	err  error
 }
 
 // call sends a request with a bearer token, and returns the status code and the
@@ -171,14 +189,21 @@ func call(
 ) (int, string) {
 	t.Helper()
 
-	request, err := http.NewRequestWithContext(
-		t.Context(),
-		method,
-		address,
-		body,
-	)
+	got := send(t.Context(), method, address, token, body)
+	if got.err != nil {
+		t.Fatal(got.err)
+	}
+
+	return got.code, got.text
+}
+
+// send is call for a goroutine, which can't stop the test.
+func send(
+	ctx context.Context, method, address, token string, body io.Reader,
+) answer {
+	request, err := http.NewRequestWithContext(ctx, method, address, body)
 	if err != nil {
-		t.Fatal(err)
+		return answer{code: noAnswer, text: "", err: err}
 	}
 
 	request.Header.Set("Authorization", "Bearer "+token)
@@ -186,16 +211,13 @@ func call(
 
 	response, err := http.DefaultClient.Do(request)
 	if err != nil {
-		t.Fatal(err)
+		return answer{code: noAnswer, text: "", err: err}
 	}
 	defer response.Body.Close() //nolint:errcheck // the test ends after this
 
 	text, err := io.ReadAll(response.Body)
-	if err != nil {
-		t.Fatal(err)
-	}
 
-	return response.StatusCode, string(text)
+	return answer{code: response.StatusCode, text: string(text), err: err}
 }
 
 // Each part of the program answers on its address.
@@ -254,13 +276,12 @@ func TestRun_StopsCleanly(t *testing.T) {
 
 	core := start(t, nil)
 	body, writer := io.Pipe()
-	answered := make(chan string)
+	answered := make(chan answer, one)
 
 	go func() {
-		code, text := call(
-			t, http.MethodPut, core.api+"/v1/roles", apiToken, body,
+		answered <- send(
+			t.Context(), http.MethodPut, core.api+"/v1/roles", apiToken, body,
 		)
-		answered <- fmt.Sprint(code, " ", text)
 	}()
 
 	// The client sends the body when the server asks for it.
@@ -272,8 +293,8 @@ func TestRun_StopsCleanly(t *testing.T) {
 	_, _ = io.WriteString(writer, aRole+`]}`)
 	_ = writer.Close()
 
-	if text := <-answered; !strings.HasPrefix(text, "200 ") {
-		t.Errorf("the running request got %s", text)
+	if got := <-answered; got.err != nil || got.code != http.StatusOK {
+		t.Errorf("the running request got %+v", got)
 	}
 
 	core.wantStop(t)
@@ -283,9 +304,7 @@ func TestRun_StopsCleanly(t *testing.T) {
 func (p program) wantStop(t *testing.T) {
 	t.Helper()
 
-	p.stop()
-
-	err := <-p.ended
+	err := p.end()
 	if err != nil {
 		t.Errorf("run: %v", err)
 	}
@@ -333,6 +352,11 @@ func TestRun_Fails(t *testing.T) {
 		"a wrong database URL": {
 			map[string]string{envDatabase: "postgres://a:secret@:x"},
 			"database",
+		},
+		"a wrong database text": {
+			map[string]string{
+				envDatabase: "host=a user=a password = secret port=x",
+			}, envDatabase,
 		},
 		"no database": {
 			map[string]string{
