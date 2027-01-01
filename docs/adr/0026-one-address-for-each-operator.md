@@ -25,8 +25,18 @@ can move to an install of its own only when its URLs stay the same.
 - The paths are the same in every install.
 - An install with one operator works the same way, with one public URL.
 
-To move an operator, its data and tokens go to the new install first. Then the DNS
-record of its host name changes. No other platform has to do anything.
+To move an operator:
+
+1. The old install stops accepting writes for this operator, and answers them with
+   an error.
+2. Its data and tokens go to the new install.
+3. The DNS record of its host name changes. Until each platform sees the change,
+   the old install goes on refusing writes, or forwards the requests to the new
+   one.
+
+No write is then accepted and lost. No other platform has to change its
+configuration. Requests can fail during the move, so it needs a time with little
+traffic.
 
 ## Consequences
 

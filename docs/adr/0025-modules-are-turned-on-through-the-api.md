@@ -11,8 +11,9 @@ Today the file `modules.conf` names each interface of each module and its URL. I
 says nothing about the versions of a module or the modules that it needs, so the
 core cannot check either.
 
-The specification names these dependencies, in the line "Module dependency" of
-each module:
+The specification names these dependencies, in the line "Module dependency" in
+the introduction of each module chapter (2.3.0 and 2.2.1, Locations, Commands and
+Charging Profiles):
 
 | Module | Needs |
 | --- | --- |
@@ -23,10 +24,10 @@ each module:
 Modules are optional mostly for people who run this engine in a system of their
 own. EVcore turns all of ours on, for everyone.
 
-On custom modules, OCPI 2.3.0 and 2.2.1 say: "These custom moduleIDs MAY only be
-sent to parties with which there is an agreement to use a custom module. Do NOT
-send custom moduleIDs to parties you are not 100% sure will understand the custom
-moduleIDs."
+On custom modules, the specification says (2.3.0 and 2.2.1, Versions, "Custom
+Modules"): "These custom moduleIDs MAY only be sent to parties with which there
+is an agreement to use a custom module. Do NOT send custom moduleIDs to parties
+you are not 100% sure will understand the custom moduleIDs."
 
 ## Decision
 
@@ -45,7 +46,8 @@ The private API of the core turns a module on and off, for the whole install.
 - **A module that is down stays in Version details,** and its requests get an
   error. Other platforms store the endpoints.
 - **A change of the list** is announced to each registered platform with a PUT on
-  its Credentials endpoint, as the specification describes.
+  its Credentials endpoint (2.3.0 and 2.2.1, Credentials, "Changing endpoints for
+  the current version").
 
 For a custom module:
 

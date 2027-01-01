@@ -15,7 +15,11 @@ calling. The repository holds no code of the gateway yet.
 
 OCPP needs a gateway apart from the core, because a station keeps one connection
 open for days. OCPI is plain HTTP requests. A restart of one core instance behind
-a load balancer interrupts nothing that a retry does not repair.
+a load balancer interrupts only the requests that it is handling. The sender can
+repeat them, but OCPI does not require it. The result of a command can then get
+lost, and its sender waits until the timeout (2.3.0 and 2.2.1, Commands,
+"CommandResponse Object"). So an instance finishes its open requests before it
+stops.
 
 The maintainer described the engine on 2027-01-01 as an API gateway: the core
 manages everything and scales in its own cluster, and each module has a URL and
@@ -32,7 +36,9 @@ The core takes the work of the gateway. `ocpigateway` is not built.
 - **CSMS:** the private port of the gateway becomes a private port of the core.
 - A module never sees a credentials token. This rule of ADR 0004 stays.
 - The core itself serves Versions and Credentials only. Every other module is
-  optional, Locations too, because the specification requires no other one.
+  optional, Locations too. The specification calls only Versions "the required
+  base module of OCPI" (2.3.0 and 2.2.1, Versions, introduction), and Credentials
+  does the registration.
 - The SDK, `ocpisdk`, does the work that all modules share: it reads the party
   headers and calls the core. A module in another language follows the contract.
 
