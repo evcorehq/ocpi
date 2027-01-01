@@ -13,7 +13,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
-	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -169,9 +169,7 @@ func platformServer(t *testing.T) *httptest.Server {
 	const credentials = `{"version":"2.3.0","endpoints":[{"identifier":` +
 		`"credentials","role":"SENDER","url":"https://$HOST/credentials"}]}`
 
-	var arrived sync.WaitGroup
-
-	arrived.Add(both)
+	wait := barrier()
 
 	data := map[string]string{
 		"/together": `[{"version":"2.3.0","url":"https://$HOST/details"}]`,
@@ -194,8 +192,7 @@ func platformServer(t *testing.T) *httptest.Server {
 			}
 
 			if request.URL.Path == "/together" {
-				arrived.Done()
-				arrived.Wait()
+				wait(request.Context())
 			}
 
 			header := writer.Header()
@@ -214,6 +211,25 @@ func platformServer(t *testing.T) *httptest.Server {
 	t.Cleanup(server.Close)
 
 	return server
+}
+
+// barrier returns a function that waits until two callers have called it, or
+// until the request of the caller ends.
+func barrier() func(ctx context.Context) {
+	var arrived atomic.Int32
+
+	together := make(chan struct{})
+
+	return func(ctx context.Context) {
+		if arrived.Add(once) == both {
+			close(together)
+		}
+
+		select {
+		case <-together:
+		case <-ctx.Done():
+		}
+	}
 }
 
 // newRequest returns a valid request with the token.
