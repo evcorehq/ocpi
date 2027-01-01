@@ -4,6 +4,7 @@ package peer_test
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"io"
@@ -40,6 +41,9 @@ const (
 
 	// wantError is the message of a test that got another error.
 	wantError = "error %v, want %v"
+
+	// hostMark is the address of the server in an answer.
+	hostMark = "$HOST"
 
 	// once replaces only the first text.
 	once = 1
@@ -93,7 +97,7 @@ func (p *platform) ServeHTTP(
 // succeed answers with HTTP 200 and OCPI 1000.
 func succeed(writer http.ResponseWriter, request *http.Request, data string) {
 	respond(writer, request, http.StatusOK, `{"status_code":1000,"data":`+
-		strings.ReplaceAll(data, "$HOST", request.Host)+
+		strings.ReplaceAll(data, hostMark, request.Host)+
 		`,"timestamp":"2027-01-01T00:00:00Z"}`)
 }
 
@@ -172,7 +176,7 @@ func ours(t *testing.T) ocpi230http.Credentials {
 
 	decoded, err := ocpi230http.Decode[ocpi230http.Credentials](
 		json.RawMessage(strings.NewReplacer(
-			"$HOST", "ocpi.example", "new-token-of-the-platform", ourToken,
+			hostMark, "ocpi.example", "new-token-of-the-platform", ourToken,
 		).Replace(goodCredentials)),
 	)
 	if err != nil {
@@ -475,6 +479,7 @@ func TestPost_NoValidAnswer(t *testing.T) {
 
 	for name, data := range map[string]string{
 		"no credentials": "null",
+		"no host":        strings.Replace(goodCredentials, hostMark, "", once),
 		"an http URL": strings.Replace(
 			goodCredentials, https, plainHTTP, once,
 		),
@@ -495,34 +500,62 @@ func TestPost_NoValidAnswer(t *testing.T) {
 	}
 }
 
-// No error has a token, also when the platform repeats it in its answer.
+// No error has a token, also when the platform repeats it in its answer. A
+// quotation mark is valid in a token, and Go errors can escape it.
 func TestErrors_HoldNoToken(t *testing.T) {
 	t.Parallel()
 
-	platform := good()
-	platform.answer[credentialsPath] = func(
-		writer http.ResponseWriter, request *http.Request,
-	) {
-		header := writer.Header()
-		header.Set(requestID, ourToken)
-		header.Set(correlationID, request.Header.Get("Authorization"))
-		header.Set("Content-Type", theirToken)
+	const quoted = `to"ken\of-the-platform`
 
-		_, _ = io.WriteString(writer, `{"status_code":"`+ourToken+`"}`)
-	}
-	client, host := start(t, platform)
-
-	_, err := client.Post(t.Context(), urlOf(t, host+credentialsPath),
-		theirs(t), ours(t))
-	if !errors.Is(err, peer.ErrNoAnswer) {
-		t.Fatalf(wantError, err, peer.ErrNoAnswer)
+	token, err := ocpi230http.NewCredentialsToken(quoted)
+	if err != nil {
+		t.Fatal(err)
 	}
 
-	for _, secret := range []string{
-		theirToken, ourToken, strings.TrimPrefix(inBase64, "Token "),
+	for name, answer := range map[string]http.HandlerFunc{
+		"in the headers": func(
+			writer http.ResponseWriter, request *http.Request,
+		) {
+			header := writer.Header()
+			header.Set(requestID, ourToken)
+			header.Set(correlationID, request.Header.Get("Authorization"))
+			header.Set("Content-Type", quoted)
+
+			_, _ = io.WriteString(writer, `{"status_code":"`+ourToken+`"}`)
+		},
+		"in a broken answer": func(
+			writer http.ResponseWriter, _ *http.Request,
+		) {
+			connection, _, _ := http.NewResponseController(writer).Hijack()
+			_, _ = io.WriteString(
+				connection, "HTTP/1.1 200 OK\r\n"+quoted+"\r\n\r\n",
+			)
+			_ = connection.Close()
+		},
 	} {
-		if strings.Contains(err.Error(), secret) {
-			t.Errorf("the error has the token %q: %v", secret, err)
+		platform := good()
+		platform.answer[credentialsPath] = answer
+		client, host := start(t, platform)
+
+		_, err := client.Post(
+			t.Context(), urlOf(t, host+credentialsPath), token, ours(t),
+		)
+		if !errors.Is(err, peer.ErrNoAnswer) {
+			t.Fatalf("%s: "+wantError, name, err, peer.ErrNoAnswer)
+		}
+
+		wantNone(t, err.Error(), ourToken, "of-the-platform",
+			base64.StdEncoding.EncodeToString([]byte(quoted)))
+	}
+}
+
+// wantNone checks that the text has none of the secrets.
+func wantNone(t *testing.T, text string, secrets ...string) {
+	t.Helper()
+
+	for _, secret := range secrets {
+		if strings.Contains(text, secret) {
+			t.Errorf("the error has a token: %s", text)
 		}
 	}
 }

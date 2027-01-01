@@ -24,7 +24,7 @@ our own network (docs/adr/0018).
 | Name | What it is |
 | --- | --- |
 | [`CheckAddress`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/peer#CheckAddress) | CheckAddress returns an error if the core must not connect to the address, an IP address with a port. |
-| [`CheckURL`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/peer#CheckURL) | CheckURL returns an error if the URL is not https. |
+| [`CheckURL`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/peer#CheckURL) | CheckURL returns an error if the URL is not https or has no host. |
 | [`Client`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/peer#Client) | Client calls other platforms. |
 | [`New`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/peer#New) | New returns a client. |
 | [`Config`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/peer#Config) | Config has the settings of a Client. |

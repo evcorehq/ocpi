@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/evcorehq/ocpi/internal/messageid"
@@ -39,18 +40,22 @@ func (c call) Body() json.RawMessage { return c.body }
 // noAnswer returns an [ErrNoAnswer] with the cause as text. A platform can
 // repeat a token in its answer, so the text leaves the tokens out.
 func (c call) noAnswer(cause error) error {
-	const hidden = "[token]"
+	text := cause.Error()
 
-	var (
-		token  = c.token.Value()
-		secret = c.secret.Value()
-		encode = base64.StdEncoding.EncodeToString
-	)
+	for _, token := range []string{c.token.Value(), c.secret.Value()} {
+		for _, form := range []string{
+			token,
+			base64.StdEncoding.EncodeToString([]byte(token)),
+			// The form of a token in an error that quotes the answer.
+			strings.TrimPrefix(
+				strings.TrimSuffix(strconv.Quote(token), `"`), `"`,
+			),
+		} {
+			text = strings.ReplaceAll(text, form, "[token]")
+		}
+	}
 
-	return fmt.Errorf("%s: %w: %s", c.name, ErrNoAnswer, strings.NewReplacer(
-		token, hidden, encode([]byte(token)), hidden,
-		secret, hidden, encode([]byte(secret)), hidden,
-	).Replace(cause.Error()))
+	return fmt.Errorf("%s: %w: %s", c.name, ErrNoAnswer, text)
 }
 
 // send sends the request and returns an answer that reports success.

@@ -32,7 +32,7 @@ var (
 		"the other platform lists no credentials endpoint",
 	)
 
-	errScheme  = errors.New("want an https URL")
+	errScheme  = errors.New("want an https URL with a host")
 	errVersion = errors.New("the details are of another version")
 )
 
@@ -99,7 +99,8 @@ func (c Client) Discover(
 }
 
 // Post registers us with the other platform, and returns its credentials. It
-// returns [ErrRefused] or [ErrNoAnswer].
+// returns [ErrRefused] or [ErrNoAnswer]. Any other error is about our own
+// credentials: then it sent no request.
 func (c Client) Post(
 	ctx context.Context,
 	endpoint ocpi230types.URL,
@@ -110,7 +111,7 @@ func (c Client) Post(
 }
 
 // Put changes our credentials at the other platform, and returns its own. It
-// returns [ErrRefused] or [ErrNoAnswer].
+// returns the same errors as Post.
 func (c Client) Put(
 	ctx context.Context,
 	endpoint ocpi230types.URL,
@@ -135,11 +136,13 @@ func (c Client) Delete(
 	return err
 }
 
-// CheckURL returns an error if the URL is not https. The spec protects the
+// CheckURL returns an error if the URL is not https or has no host. The spec
+// protects the
 // interfaces "with SSL", and another scheme would show the token.
 func CheckURL(address ocpi230types.URL) error {
 	parsed, err := url.Parse(address.Value())
-	if err != nil || !strings.EqualFold(parsed.Scheme, "https") {
+	if err != nil || parsed.Hostname() == "" ||
+		!strings.EqualFold(parsed.Scheme, "https") {
 		return errScheme
 	}
 
