@@ -35,6 +35,8 @@ with the section names of Conventional Changelog. The project follows
   tokens and end a connection.
 - The connections service of `ocpiapi`: our own roles, and invite, register,
   renew, list and end a connection.
+- The program `ocpi`, its Docker image and a Compose file start the core with a
+  PostgreSQL 16. The README shows how to invite and register platforms.
 
 ### Documentation
 
