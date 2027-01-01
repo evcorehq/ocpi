@@ -84,6 +84,20 @@ func newServer(t *testing.T, health error) string {
 	return server.URL
 }
 
+// An empty token would open the API to a caller that sends an empty one.
+func TestNew_NeedsAToken(t *testing.T) {
+	t.Parallel()
+
+	_, err := apiserver.New(t.Context(), apiserver.Config{
+		Connections: new(roles), Token: "", Core: http.NotFoundHandler(),
+		Health: func(context.Context) error { return nil },
+		Log:    slog.New(slog.DiscardHandler),
+	})
+	if !errors.Is(err, apiserver.ErrNoToken) {
+		t.Errorf("New: %v, want %v", err, apiserver.ErrNoToken)
+	}
+}
+
 func TestREST(t *testing.T) {
 	t.Parallel()
 

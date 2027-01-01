@@ -31,6 +31,7 @@ Package apiserver serves the private APIs of the core on one address:
 | [`New`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/apiserver#New) | New returns the handler of the APIs. |
 | [`Protocols`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/apiserver#Protocols) | Protocols returns what the server of the APIs must speak: HTTP/1, and HTTP/2 without TLS for gRPC. |
 | [`Config`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/apiserver#Config) | Config has the parts of the APIs. |
+| [`ErrNoToken`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/apiserver#ErrNoToken) | ErrNoToken means that the configuration has no token of the CSMS. |
 
 The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/apiserver).
 This package is part of [`ocpi`](../../README.md).

@@ -11,6 +11,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"crypto/subtle"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -39,8 +40,17 @@ type Config struct {
 	Log    *slog.Logger
 }
 
+// ErrNoToken means that the configuration has no token of the CSMS. An empty
+// one would open the API to a caller that sends an empty one.
+var ErrNoToken = errors.New("the token of the CSMS is empty")
+
 // New returns the handler of the APIs. For gRPC, its server must speak HTTP/2.
+// It returns [ErrNoToken] without a token.
 func New(ctx context.Context, config Config) (http.Handler, error) {
+	if config.Token == "" {
+		return nil, ErrNoToken
+	}
+
 	rpc := grpc.NewServer()
 	connections.RegisterConnectionServiceServer(rpc, config.Connections)
 
