@@ -2,6 +2,8 @@
 
 - Status: Accepted
 - Date: 2026-12-31
+- Changed by: [0024](0024-core-is-the-only-entrance.md): the private port is on the
+  core
 
 ## Context
 

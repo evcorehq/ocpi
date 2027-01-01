@@ -4,6 +4,8 @@
 - Date: 2026-12-25
 - Changed by: [0019](0019-postgresql-16-or-later.md), PostgreSQL 16 or later, and
   [0021](0021-settings-of-the-core.md), the setting names
+- Changed by: [0024](0024-core-is-the-only-entrance.md), no gateway, and
+  [0025](0025-modules-are-turned-on-through-the-api.md), no `modules.conf`
 
 ## Context
 

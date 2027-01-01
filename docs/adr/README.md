@@ -17,7 +17,7 @@ supersedes it, and set the old record's status to "Superseded by NNNN".
 | [0005](0005-shared-database-owned-tables.md) | One database, tables owned by one module, read through views | Accepted |
 | [0006](0006-own-product.md) | The OCPI engine is its own product | Accepted |
 | [0007](0007-repositories-and-header-prefix.md) | Repository names and one header prefix | Accepted |
-| [0008](0008-map-211-parties-at-the-edge.md) | OCPI 2.1.1 parties are mapped at the edge | Accepted |
+| [0008](0008-map-211-parties-at-the-edge.md) | OCPI 2.1.1 parties are mapped at the edge | Superseded by 0023 |
 | [0009](0009-testing-policy-and-testkit.md) | The testing policy, with the tools of testkit | Accepted |
 | [0010](0010-golang-migrate.md) | golang-migrate runs the migrations | Accepted |
 | [0011](0011-one-repository-installs-the-engine.md) | One repository installs the engine: evcorehq/ocpi | Accepted |
@@ -32,3 +32,7 @@ supersedes it, and set the old record's status to "Superseded by NNNN".
 | [0020](0020-encrypt-tokens-of-other-platforms.md) | The tokens of other platforms are encrypted | Accepted |
 | [0021](0021-settings-of-the-core.md) | The settings of the core are a closed list | Accepted |
 | [0022](0022-sqlc.md) | sqlc generates the Go code of the queries | Accepted |
+| [0023](0023-two-ocpi-versions.md) | The engine supports OCPI 2.3.0 and 2.2.1 | Accepted |
+| [0024](0024-core-is-the-only-entrance.md) | The core is the only entrance, and carries the traffic of the modules | Accepted |
+| [0025](0025-modules-are-turned-on-through-the-api.md) | Modules are turned on through the API of the core | Accepted |
+| [0026](0026-one-address-for-each-operator.md) | Each operator has an address of its own | Accepted |
