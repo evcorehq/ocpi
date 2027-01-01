@@ -151,8 +151,18 @@ both sides register again. `UpdateCredentials` reports this.
 
 Keeping that token changes [data-model.md](../data-model.md), where it goes in
 every case. A connection can have more than one `PENDING` token, and a refused
-PUT removes only its own. While a PUT runs, a second one for that connection is
-refused. A `PENDING` token older than 2 minutes belongs to no running PUT.
+PUT removes only its own.
+
+One PUT at a time runs for a connection:
+
+- It starts in a transaction that locks the row of the connection and saves the
+  new token. It is refused when the newest `PENDING` token is younger than 2
+  minutes.
+- The 60 seconds of its deadline start when the token is saved. A core that was
+  paused does not send the PUT after that.
+- It ends in a transaction that locks the same row. When its token is gone,
+  another POST or PUT succeeded first. Then nothing is saved, and
+  `UpdateCredentials` reports the same as for a PUT without a valid answer.
 
 The other platform chooses the URLs that we call. So the core refuses an address
 that is loopback, private or link-local, unless `OCPI_ALLOW_PRIVATE_ADDRESSES`

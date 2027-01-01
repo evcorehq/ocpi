@@ -69,8 +69,9 @@ specification gives its role no meaning.
 
 A unique index on `credentials_token` allows one `CURRENT` token per connection
 and direction. There can be more than one `PENDING` token, one for each PUT
-without a valid answer. This is the invariant "one active token per party" of
-[testing.md](testing.md), and it owes a concurrent-writer test.
+without a valid answer. It is the form that "one active token per party" of
+[testing.md](testing.md) has here, and it owes a concurrent-writer test. A party
+on two connections has one current token on each.
 
 ## One party, two connections
 
