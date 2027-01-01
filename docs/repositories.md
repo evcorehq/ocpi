@@ -7,8 +7,8 @@ it is needed. The reasons are in the decision records
 [0012](adr/0012-repository-names-without-hyphens.md) and
 [0013](adr/0013-two-repositories-per-module.md).
 
-On 2026-12-31, 8 repositories exist and stay, 22 are missing, and
-`ocpi230messages` ends.
+Since 2026-12-31 all 30 repositories exist. `ocpi230messages` is not one of them:
+it ends.
 
 ## The layers
 
