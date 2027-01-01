@@ -55,11 +55,11 @@ test-integration: ## Integration tests only (*_integration_test.go, -tags=integr
 	@echo -e "\n--- \033[1;32mIntegration tests\033[0m ---"
 	@TESTDB_REQUIRE_DOCKER=1 go test -mod=readonly -count=1 -tags=integration ./...
 
-test-e2e: ## End-to-end tests only: the packages with *_e2e_test.go files, -tags=e2e. Needs Docker.
+test-e2e: ## End-to-end tests only: the folders with *_e2e_test.go files, also in a module of their own. Needs Docker.
 	@echo -e "\n--- \033[1;32mEnd-to-end tests\033[0m ---"
-	@pkgs="$$(git ls-files --cached --others --exclude-standard -- '*_e2e_test.go' | xargs -r -n1 dirname | sort -u | sed 's|^|./|')"; \
-	if [ -z "$$pkgs" ]; then echo "no end-to-end tests in this repository"; exit 0; fi; \
-	go test -mod=readonly -count=1 -tags=e2e $$pkgs
+	@dirs="$$(git ls-files --cached --others --exclude-standard -- '*_e2e_test.go' | xargs -r -n1 dirname | sort -u)"; \
+	if [ -z "$$dirs" ]; then echo "no end-to-end tests in this repository"; exit 0; fi; \
+	for dir in $$dirs; do (cd "$$dir" && go test -mod=readonly -count=1 -tags=e2e .) || exit $$?; done
 
 test-race: ## Every level under the race detector. Integration tests skip without Docker.
 	@echo -e "\n--- \033[1;32mRace detector\033[0m ---"

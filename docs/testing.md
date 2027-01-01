@@ -224,15 +224,19 @@ the same commands. Run `make check` before pushing.
 ## This repository
 
 - Category: shared platform code. Coverage floor: 90%; `cmd/*` 50%.
-- Integration tests: `internal/migrate`, the migration runner on PostgreSQL 16.
+- Integration tests: each package that needs PostgreSQL 16, such as
+  `internal/postgres`, `internal/handshake` and `internal/coreapi`.
 - Functional tests: `internal/obligations`, which reads the test files of the
   repository from disk.
-- Unit and end-to-end tests: none yet. M2 brings the domain rules and the
-  handshake between two core instances.
-- Fuzz targets: none yet. Owed in M2 by the parsers of the `Authorization`
-  header, the Credentials request body and the module configuration file.
-- Named hot paths: token check, party lookup. Each gets its benchmark in the
-  change that adds it (M2).
+- Unit tests: the domain rules in `internal/registry`, and the tokens.
+- End-to-end tests: `e2e` has the handshake between two installs. `e2e/gocpi`
+  has the one with an independent implementation (ADR 0017), and is a module of
+  its own, so that the core does not depend on `gocpi`.
+- Fuzz targets: the requests of other platforms, those of the Core API, and the
+  own roles and the page token of the connections service. `ocpicontract` has the
+  one of the module configuration file.
+- Named hot paths: token check, party lookup. Their benchmarks are in
+  `internal/coreapi`.
 - Database: PostgreSQL 16 or later. The obligations registry is the table in
   `internal/obligations/obligations.go`. Its first row is the lock that lets
   one instance migrate at a time.

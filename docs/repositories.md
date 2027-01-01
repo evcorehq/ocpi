@@ -55,7 +55,8 @@ specification. They are not in this map.
 | `ocpi230types`, `ocpi230http` | Complete | Nothing |
 | `ocpilocations`, `ocpitokens`, `ocpitariffs`, `ocpisessions`, `ocpicdrs`, `ocpiinvoicereconciliation`, `ocpihubclientinfo` | OCPI 2.3.0 | M6 and M7, for the modules in those versions |
 | `ocpicontract` | The contract, version 0 | The additions in [data-model.md](data-model.md) |
-| `ocpi` | Tooling and the migration runner | M2 |
+| `ocpi` | The core for OCPI 2.3.0: Versions, Credentials, the connections service and the Core API | M6 and M7, for the older versions |
+| `ocpiapi` | The connections service | M4 |
 | `ocpigateway` | Tooling | M3 |
 | `ocpisdk` | Tooling | M4 |
 | `ocpi211types` | Empty | M7 |
