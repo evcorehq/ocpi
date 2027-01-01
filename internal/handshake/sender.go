@@ -106,8 +106,9 @@ func (s Sender) Invite(ctx context.Context) (Invitation, error) {
 //   - the errors of the package peer if the platform refuses, or gives no valid
 //     answer.
 //
-// After each of them we have no connection. An error of our database can also
-// come after the registration: then the list of connections shows it.
+// After each of them we have no connection, unless the error also has a
+// [FaultError] and names the connection that is left. An error of our database
+// can also come after the registration: then the list of connections shows it.
 func (s Sender) Register(
 	ctx context.Context,
 	versionsURL ocpi230types.URL,
@@ -152,7 +153,7 @@ func (s Sender) Register(
 //   - [registry.ErrNotRegistered] if the connection is not complete.
 //   - [registry.ErrRenewing] if another update is running.
 //   - [ErrNoRoles] if we have no roles.
-//   - the errors of the package peer.
+//   - the errors of the package peer, also with a [FaultError].
 func (s Sender) Update(
 	ctx context.Context, connectionID string,
 ) (registry.Connection, error) {
@@ -190,7 +191,8 @@ func (s Sender) Update(
 
 // Delete tells a registered platform that we unregister, and removes the
 // connection in any case. It returns true if the platform confirmed, and else
-// an error in failure. That one is nil for a pending connection.
+// an error in failure, which can have a [FaultError]. It is nil for a pending
+// connection.
 //
 //nolint:nonamedreturns // two errors need names
 func (s Sender) Delete(
@@ -238,7 +240,11 @@ func (s Sender) post(
 func (s Sender) remove(ctx context.Context, connectionID string) error {
 	err := s.store.Remove(ctx, connectionID)
 	if err != nil && !errors.Is(err, registry.ErrUnknown) {
-		return fmt.Errorf("remove the connection %s: %w", connectionID, err)
+		return fmt.Errorf(
+			"remove the connection %s: %w",
+			connectionID,
+			FaultError{Cause: err},
+		)
 	}
 
 	return nil
@@ -288,7 +294,9 @@ func (s Sender) save(
 	}
 
 	if err != nil {
-		return fmt.Errorf("%w: save its answer: %w", peer.ErrNoAnswer, err)
+		return fmt.Errorf(
+			"%w: save its answer: %w", peer.ErrNoAnswer, FaultError{Cause: err},
+		)
 	}
 
 	return nil
@@ -345,11 +353,7 @@ func (s Sender) put(
 	}
 
 	if err != nil {
-		cancelErr := s.store.CancelRenewal(
-			ctx, connectionID, tokens.Hash(ours.Token),
-		)
-
-		return errors.Join(err, cancelErr)
+		return errors.Join(err, s.cancel(ctx, connectionID, ours.Token))
 	}
 
 	return advise(s.save(
@@ -357,12 +361,29 @@ func (s Sender) put(
 	), afterUpdate)
 }
 
+// cancel removes the token of an update that the platform refused.
+func (s Sender) cancel(
+	ctx context.Context,
+	connectionID string,
+	token ocpi230http.CredentialsToken,
+) error {
+	err := s.store.CancelRenewal(ctx, connectionID, tokens.Hash(token))
+	if err != nil {
+		return fmt.Errorf("remove our new token: %w", FaultError{Cause: err})
+	}
+
+	return nil
+}
+
 func (s Sender) sendDelete(
 	ctx context.Context, connection registry.Connection,
 ) error {
 	token, err := s.store.Token(ctx, connection.ID)
 	if err != nil {
-		return fmt.Errorf("the token of the platform: %w", err)
+		return fmt.Errorf(
+			"the token of the platform: %w",
+			FaultError{Cause: err},
+		)
 	}
 
 	for _, endpoint := range connection.Endpoints {
