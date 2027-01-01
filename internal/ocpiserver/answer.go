@@ -185,6 +185,9 @@ func (s *Server) write(
 	)
 
 	header := writer.Header()
+	// Credentials hold a token.
+	header.Set("Cache-Control", "no-store")
+
 	if sent.http == http.StatusUnauthorized {
 		header.Set("WWW-Authenticate", "Token")
 	}

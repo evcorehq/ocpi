@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -160,14 +161,20 @@ func hashOf(t *testing.T, token string) registry.TokenHash {
 }
 
 // platformServer serves the versions of another platform. Each path has one
-// fault, but /versions.
+// fault, but /versions and /together. The latter answers when two requests have
+// arrived.
 func platformServer(t *testing.T) *httptest.Server {
 	t.Helper()
 
 	const credentials = `{"version":"2.3.0","endpoints":[{"identifier":` +
 		`"credentials","role":"SENDER","url":"https://$HOST/credentials"}]}`
 
+	var arrived sync.WaitGroup
+
+	arrived.Add(both)
+
 	data := map[string]string{
+		"/together": `[{"version":"2.3.0","url":"https://$HOST/details"}]`,
 		"/versions": `[{"version":"2.3.0","url":"https://$HOST/details"}]`,
 		"/details":  credentials,
 		"/old":      `[{"version":"2.2.1","url":"https://$HOST/details"}]`,
@@ -184,6 +191,11 @@ func platformServer(t *testing.T) *httptest.Server {
 				http.NotFound(writer, request)
 
 				return
+			}
+
+			if request.URL.Path == "/together" {
+				arrived.Done()
+				arrived.Wait()
 			}
 
 			header := writer.Header()
@@ -228,6 +240,10 @@ func (c core) send(
 
 	recorder := httptest.NewRecorder()
 	c.handler.ServeHTTP(recorder, request)
+
+	if got := recorder.Header().Get("Cache-Control"); got != "no-store" {
+		t.Errorf("the answer has Cache-Control %q, want no-store", got)
+	}
 
 	body, err := ocpi230http.ParseResponse(recorder.Body.Bytes())
 	if err != nil {

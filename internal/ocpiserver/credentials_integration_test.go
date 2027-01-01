@@ -3,6 +3,7 @@
 package ocpiserver_test
 
 import (
+	"errors"
 	"fmt"
 	"maps"
 	"net/http"
@@ -35,6 +36,12 @@ const (
 
 	// once replaces only the first text, and is the size of a list.
 	once = 1
+
+	// both is the number of requests that run at the same time.
+	both = 2
+
+	// notJSON is a body that cannot be read.
+	notJSON = "{"
 
 	// good is the credentials of the other platform. PLATFORM is its address.
 	good = `{"token":"` + theirToken + `","url":"PLATFORM/versions",` +
@@ -103,7 +110,7 @@ func unreadable() map[string]exchange {
 		"an unknown token for another path": {
 			"GET /other", "unknown", "", nil, unauthorized,
 		},
-		"not JSON": {post, waiting, "{", nil, badRequest},
+		"not JSON": {post, waiting, notJSON, nil, badRequest},
 		"no body":  {put, known, "", nil, badRequest},
 		"above 1 MiB": {
 			post, waiting, strings.Repeat(" ", mebibyte) + good, nil,
@@ -139,6 +146,12 @@ func refused() map[string]exchange {
 			post, known, good, nil, alreadyRegistered,
 		},
 		"PUT of a pending platform": {put, waiting, good, nil, notRegistered},
+		"POST of a registered platform, not JSON": {
+			post, known, notJSON, nil, alreadyRegistered,
+		},
+		"PUT of a pending platform, not JSON": {
+			put, waiting, notJSON, nil, notRegistered,
+		},
 		"DELETE of a pending platform": {
 			remove, waiting, "", nil, notRegistered,
 		},
@@ -293,34 +306,74 @@ func TestPost_ReplacesTheToken(t *testing.T) {
 func TestPost_TwoAtOnce(t *testing.T) {
 	t.Parallel()
 
-	const requests = 2
+	twoAtOnce(t, http.MethodPost, waiting,
+		http.StatusCreated, http.StatusMethodNotAllowed)
+}
+
+// Two PUTs with one token: the one that saves last has a token that is gone.
+func TestPut_TwoAtOnce(t *testing.T) {
+	t.Parallel()
+
+	twoAtOnce(t, http.MethodPut, known,
+		http.StatusOK, http.StatusUnauthorized)
+}
+
+// twoAtOnce sends two equal requests. Both are past the token check before one
+// of them can save. After that, only the token in the answer of the winner
+// works.
+func twoAtOnce(t *testing.T, method, token string, won, lost int) {
+	t.Helper()
 
 	core := newCore(t)
-	codes := make(chan int, requests)
 
-	for range requests {
+	answers := core.sendTwice(t, method, token)
+
+	winner, loser := <-answers, <-answers
+	if winner.Code != won {
+		winner, loser = loser, winner
+	}
+
+	if winner.Code != won || loser.Code != lost {
+		t.Fatalf("the answers are %d and %d, want %d and %d",
+			winner.Code, loser.Code, won, lost)
+	}
+
+	issued := credentialsOf(t, must[ocpi230http.Response](t)(
+		ocpi230http.ParseResponse(winner.Body.Bytes()),
+	)).Token.Value()
+	for sent, want := range map[string]error{
+		issued: nil, token: registry.ErrUnknown,
+	} {
+		_, err := core.store.ByToken(t.Context(), hashOf(t, sent))
+		if !errors.Is(err, want) {
+			t.Errorf("ByToken: %v, want %v", err, want)
+		}
+	}
+}
+
+// sendTwice sends the credentials of the platform in two requests at the same
+// time.
+func (c core) sendTwice(
+	t *testing.T, method, token string,
+) <-chan *httptest.ResponseRecorder {
+	t.Helper()
+
+	address := strings.Replace(c.platform, versionsPath, "/together", once)
+	answers := make(chan *httptest.ResponseRecorder, both)
+
+	for range both {
 		go func() {
 			recorder := httptest.NewRecorder()
-			core.handler.ServeHTTP(recorder, newRequest(
-				t.Context(), http.MethodPost, credentialsPath, waiting,
-				credentialsJSON(core.platform),
+			c.handler.ServeHTTP(recorder, newRequest(
+				t.Context(), method, credentialsPath, token,
+				credentialsJSON(address),
 			))
 
-			codes <- recorder.Code
+			answers <- recorder
 		}()
 	}
 
-	got := []int{<-codes, <-codes}
-	slices.Sort(got)
-
-	// The second request can also come after the first one ended. Then its
-	// token is gone.
-	late := []int{http.StatusCreated, http.StatusUnauthorized}
-	if !slices.Equal(got, []int{
-		http.StatusCreated, http.StatusMethodNotAllowed,
-	}) && !slices.Equal(got, late) {
-		t.Errorf("the answers are %v, want 201 and 405", got)
-	}
+	return answers
 }
 
 // The details list our modules, but not a custom one: it needs an agreement

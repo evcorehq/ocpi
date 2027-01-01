@@ -244,6 +244,12 @@ func (s *Server) serveCredentials(
 ) result {
 	ctx := request.Context()
 
+	// Before the body, because HTTP 405 does not depend on it.
+	err := checkStatus(request.Method, caller.Connection.Status)
+	if err != nil {
+		return refusal(err)
+	}
+
 	switch request.Method {
 	case http.MethodGet:
 		ours, err := s.credentials.Get(ctx, caller)
@@ -264,6 +270,20 @@ func (s *Server) serveCredentials(
 		return success(http.StatusOK, nil)
 	default:
 		return notAllowed(allowed(caller.Connection.Status))
+	}
+}
+
+// checkStatus returns the error of a method that the platform can't use now.
+func checkStatus(method string, status registry.Status) error {
+	isRegistered := status == registry.StatusRegistered
+
+	switch {
+	case method == http.MethodPost && isRegistered:
+		return registry.ErrRegistered
+	case method == http.MethodPut && !isRegistered:
+		return registry.ErrNotRegistered
+	default:
+		return nil
 	}
 }
 
