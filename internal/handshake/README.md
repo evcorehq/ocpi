@@ -18,6 +18,7 @@ requests at once, one wins.
 
 | Name | What it is |
 | --- | --- |
+| [`Causes`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/handshake#Causes) | Causes returns the cause of each FaultError in err. |
 | [`Caller`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/handshake#Caller) | Caller is the platform that sent a request. |
 | [`FaultError`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/handshake#FaultError) | FaultError is an error of our own that comes together with an answer of the other platform, for example of our database. |
 | [`Invitation`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/handshake#Invitation) | Invitation is what another platform needs to register with us. |

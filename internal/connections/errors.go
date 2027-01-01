@@ -65,14 +65,13 @@ func (s *Service) fail(ctx context.Context, err error) error {
 	return status.Error(codes.Internal, "internal error")
 }
 
-// logFault logs the cause of a [handshake.FaultError], which the text of err
-// hides.
+// logFault logs the cause of each [handshake.FaultError] in err, because the
+// text of err hides them.
 func (s *Service) logFault(ctx context.Context, err error) {
-	fault, isFault := errors.AsType[handshake.FaultError](err)
-	if isFault {
+	for _, cause := range handshake.Causes(err) {
 		s.log.ErrorContext(
 			ctx, "the handshake had a fault of our own",
-			"error", err, "cause", fault.Cause,
+			"error", err, "cause", cause,
 		)
 	}
 }

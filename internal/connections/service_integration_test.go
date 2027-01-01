@@ -25,6 +25,7 @@ const (
 	bobsParty   = "BOB"
 
 	pageSize = 2
+	two      = 2
 	three    = pageSize + 1
 	tooLarge = 1001
 )
@@ -341,13 +342,15 @@ func TestRegister_DatabaseFails(t *testing.T) {
 	for name, test := range map[string]struct {
 		code   codes.Code
 		text   string
+		faults int
 		answer http.HandlerFunc
 	}{
 		"refused": {
-			codes.Aborted, "OCPI status 3001", send(`{"status_code":3001,`),
+			codes.Aborted, "OCPI status 3001", one,
+			send(`{"status_code":3001,`),
 		},
 		"accepted": {
-			codes.Unavailable, "give a new token", accept("TNM"),
+			codes.Unavailable, "give a new token", two, accept("TNM"),
 		},
 	} {
 		core := withRole(t, alicesParty)
@@ -367,7 +370,9 @@ func TestRegister_DatabaseFails(t *testing.T) {
 			t.Errorf("%s: got %v", name, err)
 		}
 
-		core.wantCause(t)
+		if got := strings.Count(core.log.String(), cause); got != test.faults {
+			t.Errorf("%s: the log has %d causes: %s", name, got, core.log)
+		}
 	}
 }
 
