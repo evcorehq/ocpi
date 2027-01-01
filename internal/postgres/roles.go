@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/evcorehq/ocpi/internal/postgres/gen"
@@ -112,7 +113,12 @@ func roleOf(row gen.ConnectionRole) (ocpi230http.CredentialsRole, error) {
 	)
 
 	return ocpi230http.CredentialsRole{
-		Role:            ocpi230types.Role(row.Role),
+		Role: required(
+			&read,
+			"role",
+			row.Role,
+			ocpi230types.ParseRole,
+		),
 		BusinessDetails: details,
 		Party:           readParty(&read, row.CountryCode, row.PartyID),
 	}, errors.Join(read.faults...)
@@ -132,23 +138,32 @@ func readLogo(read *reader, row gen.ConnectionRole) *ocpi230types.Image {
 			Thumbnail: optional(
 				read, "logo_thumbnail", row.LogoThumbnail, ocpi230types.NewURL,
 			),
-			Category: ocpi230types.ImageCategory(row.LogoCategory.String),
+			Category: required(
+				read, "logo_category", row.LogoCategory.String,
+				ocpi230types.ParseImageCategory,
+			),
 			Type: required(
 				read, "logo_type", row.LogoType.String,
 				ocpi230types.NewCiString4,
 			),
-			Width:  size(row.LogoWidth),
-			Height: size(row.LogoHeight),
+			Width:  size(read, "logo_width", row.LogoWidth),
+			Height: size(read, "logo_height", row.LogoHeight),
 		}),
 	))
 }
 
-func size(column sql.NullInt64) *int {
-	if !column.Valid {
+// size reads a number of pixels. An int of 32 bits can't hold every number of
+// the column.
+func size(read *reader, column string, value sql.NullInt64) *int {
+	const decimal = 10
+
+	if !value.Valid {
 		return nil
 	}
 
-	return new(int(column.Int64))
+	return new(required(
+		read, column, strconv.FormatInt(value.Int64, decimal), strconv.Atoi,
+	))
 }
 
 func countryOf(party ocpi230http.Party) string {
