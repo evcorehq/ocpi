@@ -10,6 +10,8 @@ with the section names of Conventional Changelog. The project follows
 
 ### Documentation
 
+- `docs/plans/m2-core.md` proposes the plan of the core: the settings, the
+  handshake, the connections service and the tests.
 - `docs/repositories.md` shows the seven released module libraries, and the work
   by milestone.
 - The guides name the test levels that each command runs, the level of an
