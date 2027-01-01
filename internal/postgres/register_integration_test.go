@@ -43,7 +43,7 @@ func TestRegister_OneWinner(t *testing.T) {
 	group.Wait()
 	close(results)
 
-	if won := winners(t, results); won != one {
+	if won := winners(t, results, registry.ErrRegistered); won != one {
 		t.Errorf("%d registrations succeeded, want 1", won)
 	}
 
@@ -54,9 +54,9 @@ func TestRegister_OneWinner(t *testing.T) {
 	}
 }
 
-// winners counts the registrations that succeeded, and checks the error of the
-// others.
-func winners(t *testing.T, results <-chan error) int {
+// winners counts the writers that succeeded, and checks the error of those that
+// lost.
+func winners(t *testing.T, results <-chan error, lost error) int {
 	t.Helper()
 
 	var won int
@@ -64,8 +64,8 @@ func winners(t *testing.T, results <-chan error) int {
 	for err := range results {
 		if err == nil {
 			won++
-		} else if !errors.Is(err, registry.ErrRegistered) {
-			t.Errorf("Register: %v, want %v", err, registry.ErrRegistered)
+		} else if !errors.Is(err, lost) {
+			t.Errorf("a writer that lost: %v, want %v", err, lost)
 		}
 	}
 

@@ -47,6 +47,9 @@ type Obligation struct {
 	Test string
 }
 
+// storeDir is the folder of the PostgreSQL store.
+const storeDir = "internal/postgres"
+
 // All returns every recorded obligation.
 func All() []Obligation {
 	return []Obligation{
@@ -65,14 +68,20 @@ func All() []Obligation {
 		{
 			Kind: Invariant,
 			Rule: "a change of our own roles replaces the whole list",
-			Dir:  "internal/postgres",
+			Dir:  storeDir,
 			Test: "TestSetOwnRoles_AtTheSameTime",
 		},
 		{
 			Kind: Invariant,
 			Rule: "one CREDENTIALS_TOKEN_A registers one platform",
-			Dir:  "internal/postgres",
+			Dir:  storeDir,
 			Test: "TestRegister_OneWinner",
+		},
+		{
+			Kind: Invariant,
+			Rule: "one renewal of a connection runs at a time",
+			Dir:  storeDir,
+			Test: "TestRenew_OneRuns",
 		},
 	}
 }

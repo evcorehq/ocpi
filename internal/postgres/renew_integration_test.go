@@ -4,6 +4,8 @@ package postgres_test
 
 import (
 	"errors"
+	"strconv"
+	"sync"
 	"testing"
 
 	"github.com/evcorehq/ocpi/internal/postgres"
@@ -36,6 +38,36 @@ func TestRenew_KeepsBothTokens(t *testing.T) {
 
 	renew(t, store, connectionID, tokenC)
 	wantTokens(t, store, tokenA, tokenC)
+}
+
+// Of the renewals that start at the same time, one runs.
+func TestRenew_OneRuns(t *testing.T) {
+	t.Parallel()
+
+	const writers = 8
+
+	var (
+		store        = newStore(t)
+		role         = roleOf(t, netherlands, theParty)
+		connectionID = registered(t, store, tokenA, role)
+		results      = make(chan error, writers)
+		group        sync.WaitGroup
+	)
+
+	for writer := range writers {
+		hash := hashOf(t, tokenB+strconv.Itoa(writer))
+
+		group.Go(func() {
+			results <- store.Renew(t.Context(), connectionID, hash)
+		})
+	}
+
+	group.Wait()
+	close(results)
+
+	if won := winners(t, results, registry.ErrRenewing); won != one {
+		t.Errorf("%d renewals started, want 1", won)
+	}
 }
 
 // A PUT without a valid answer keeps its token until the next success
