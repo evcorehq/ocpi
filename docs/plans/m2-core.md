@@ -144,9 +144,9 @@ We register with another platform (we are the Sender):
 | PUT gets no valid answer | The new token stays `PENDING`, because the other platform may use it already. The next renewal replaces it |
 | The core stops during a PUT | The same |
 
-When a PUT gets no valid answer, the other platform can have our new token while we do not
-have its new one. Then our calls to it get 401 until it renews too, or both
-sides register again. `UpdateCredentials` reports this.
+When a PUT gets no valid answer, the other platform can have our new token while
+we do not have its new one. Then our calls to it get 401 until it renews too, or
+both sides register again. `UpdateCredentials` reports this.
 
 Keeping that token changes [data-model.md](../data-model.md), where it goes in
 every case. While a PUT runs, a second one for that connection is refused. A
