@@ -8,6 +8,11 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### Features
+
+- The core reads its settings from a closed list of environment variables (ADR
+  0021).
+
 ### Documentation
 
 - `docs/plans/m2-core.md` is the plan of the core: the settings, the handshake,
