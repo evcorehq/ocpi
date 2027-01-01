@@ -22,8 +22,11 @@ with the section names of Conventional Changelog. The project follows
   queries, and CI checks that the generated code is up to date (ADR 0022).
 - The private APIs run on one address: the connections service in gRPC and as
   REST, and the Core API.
-- The store of the connections: both tokens of a platform, a registration and a
-  renewal each change in one transaction.
+- The store of the connections. A registration replaces the tokens of both
+  directions in one transaction. During a renewal, the old and the new token
+  both work until the other platform accepts the new one.
+- The connections are listed in pages, and the search for a party gives the
+  connection and the endpoint to use, direct before through a Hub.
 - The server for other platforms, with Versions and Credentials of OCPI 2.3.0. It
   checks the token before the path, and each registration gives a new token.
 

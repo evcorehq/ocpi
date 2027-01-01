@@ -83,6 +83,12 @@ func All() []Obligation {
 			Dir:  storeDir,
 			Test: "TestRenew_OneRuns",
 		},
+		{
+			Kind: Listing,
+			Rule: "a page of connections costs the same for any size",
+			Dir:  storeDir,
+			Test: "TestListConnections_Statements",
+		},
 	}
 }
 

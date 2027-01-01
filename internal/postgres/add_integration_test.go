@@ -111,6 +111,8 @@ func TestStore_ReportsTheDatabase(t *testing.T) {
 	store := storeOn(t, database)
 	connectionID := pending(t, store, tokenA)
 
+	var start registry.Position
+
 	err := database.Close()
 	if err != nil {
 		t.Fatal(err)
@@ -118,10 +120,11 @@ func TestStore_ReportsTheDatabase(t *testing.T) {
 
 	_, byToken := store.ByToken(t.Context(), hashOf(t, tokenA))
 	_, token := store.Token(t.Context(), connectionID)
+	_, list := store.List(t.Context(), start, onePage)
 	_, own := store.OwnRoles(t.Context())
 
 	for name, err := range map[string]error{
-		"ByToken": byToken, "Token": token, "OwnRoles": own,
+		"ByToken": byToken, "Token": token, "List": list, "OwnRoles": own,
 		"Remove": store.Remove(t.Context(), connectionID),
 		"Renew":  store.Renew(t.Context(), connectionID, hashOf(t, tokenB)),
 	} {
