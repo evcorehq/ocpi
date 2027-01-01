@@ -188,23 +188,21 @@ func TestFindEndpoint(t *testing.T) {
 		}
 	}
 
-	for identifier, want := range map[ocpi230http.ModuleID]string{
-		locations: first.ConnectionID, "tokens": second.ConnectionID,
+	for identifier, want := range map[ocpi230http.ModuleID]struct {
+		connectionID string
+		err          error
+	}{
+		locations: {first.ConnectionID, nil},
+		"tokens":  {second.ConnectionID, nil},
+		// Only the Hub has it, and a direct connection wins over a Hub.
+		"tariffs": {"", registry.ErrUnknown},
 	} {
 		got, err := store.FindEndpoint(
 			t.Context(), party, identifier, ocpi230http.InterfaceRoleSender,
 		)
-		if err != nil || got.ConnectionID != want {
-			t.Errorf("%s: got %+v, %v, want %q", identifier, got, err, want)
+		if got.ConnectionID != want.connectionID || !errors.Is(err, want.err) {
+			t.Errorf("%s: got %+v, %v, want %+v", identifier, got, err, want)
 		}
-	}
-
-	// Only the Hub has it, and a direct connection wins over a Hub.
-	_, err := store.FindEndpoint(
-		t.Context(), party, "tariffs", ocpi230http.InterfaceRoleSender,
-	)
-	if !errors.Is(err, registry.ErrUnknown) {
-		t.Errorf("tariffs: %v, want %v", err, registry.ErrUnknown)
 	}
 }
 
