@@ -29,6 +29,8 @@ with the section names of Conventional Changelog. The project follows
   connection and the endpoint to use, direct before through a Hub.
 - The server for other platforms, with Versions and Credentials of OCPI 2.3.0. It
   checks the token before the path, and each registration gives a new token.
+- Our side of the handshake: invite a platform, register with one, renew the
+  tokens and end a connection.
 
 ### Documentation
 

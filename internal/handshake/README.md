@@ -19,9 +19,13 @@ requests at once, one wins.
 | Name | What it is |
 | --- | --- |
 | [`Caller`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/handshake#Caller) | Caller is the platform that sent a request. |
+| [`Invitation`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/handshake#Invitation) | Invitation is what another platform needs to register with us. |
 | [`Receiver`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/handshake#Receiver) | Receiver answers the Credentials module. |
 | [`NewReceiver`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/handshake#NewReceiver) | NewReceiver returns a receiver. |
 | [`ReceiverStore`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/handshake#ReceiverStore) | ReceiverStore keeps the connections for a Receiver. |
+| [`Sender`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/handshake#Sender) | Sender sends the requests of the Credentials module. |
+| [`NewSender`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/handshake#NewSender) | NewSender returns a sender. |
+| [`SenderStore`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/handshake#SenderStore) | SenderStore keeps the connections for a Sender. |
 | [`ErrCredentials`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/handshake#ErrCredentials) | ErrCredentials means that the credentials of the other platform have a value that we don't accept. |
 | [`ErrNoRoles`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/handshake#ErrNoRoles) | ErrNoRoles means that nobody set our own roles. |
 
