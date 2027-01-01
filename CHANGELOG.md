@@ -11,6 +11,8 @@ with the section names of Conventional Changelog. The project follows
 ### Features
 
 - The core makes, hashes and encrypts credentials tokens (ADR 0020).
+- The client for the Versions and Credentials modules of other platforms. It
+  refuses private addresses, redirects and answers above 1 MiB.
 
 ### Documentation
 
