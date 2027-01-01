@@ -2,6 +2,8 @@
 
 - Status: Accepted
 - Date: 2026-12-25
+- Changed by: [0019](0019-postgresql-16-or-later.md), PostgreSQL 16 or later, and
+  [0021](0021-settings-of-the-core.md), the setting names
 
 ## Context
 

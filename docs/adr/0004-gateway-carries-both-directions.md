@@ -2,6 +2,8 @@
 
 - Status: Accepted
 - Date: 2026-12-20
+- Changed by: [0018](0018-core-calls-platforms-in-the-handshake.md): the core
+  calls other platforms in the handshake
 
 ## Context
 

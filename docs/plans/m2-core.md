@@ -1,6 +1,6 @@
 # M2 plan: the OCPI core
 
-- Status: Proposal
+- Status: Accepted
 - Date: 2027-01-01
 
 **Goal:** an install of the core registers with another platform over OCPI
@@ -22,15 +22,14 @@ Transport and format, Status codes, Versions and Credentials.
 
 **Not in M2:** the gateway, any module program, OCPI 2.2.1 and 2.1.1.
 
-## Decisions to confirm
+## Decisions
 
-Each one is a proposal until the maintainer accepts this plan. Task 1 then
-records C1 to C5 as ADR 0018 to 0022.
+The maintainer accepted them on 2027-01-01. ADR 0018 to 0022 record C1 to C5.
 
-| # | Question | Proposal | Reason |
+| # | Question | Answer | Reason |
 | --- | --- | --- | --- |
 | C1 | Who calls the other platform in the handshake? [ADR 0004](../adr/0004-gateway-carries-both-directions.md) says that only the gateway talks to other parties, and M2 has no gateway | The core does, for Versions and Credentials only, also after M3. Modules still go through the gateway | In the handshake there is no party and no stored endpoint yet, so the gateway could not look them up. It would need a route that sends any token to any URL |
-| C2 | Which PostgreSQL? The records say 19 | 16 or later. The compose file and the end-to-end tests use 16 | The maintainer chose 16 for EVcore on 2027-01-01, and both engines can then share a server. The core needs nothing newer. The integration tests change when `testdb` does |
+| C2 | Which PostgreSQL? The records say 19 | 16 or later. The compose file and the end-to-end tests use 16 | The maintainer chose 16 for EVcore on 2027-01-01, and both engines can then share a server. The core needs nothing newer. |
 | C3 | How are the tokens of other platforms stored? They must be readable ([data-model.md](../data-model.md), P1) | Encrypted with AES-256-GCM. The key is a setting, outside the database | Modules share the database, and a module must never see a token (ADR 0004). A copy of the database then gives nobody access to other platforms |
 | C4 | The setting names that [ADR 0011](../adr/0011-one-repository-installs-the-engine.md) leaves open | The closed list in "Settings" | No setting changes the behaviour of the protocol |
 | C5 | How is the SQL written? | By hand, and `sqlc` generates the Go code | The OCPP engine does the same. `sqlc` is a build tool, not a dependency |

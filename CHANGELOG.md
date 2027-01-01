@@ -10,8 +10,8 @@ with the section names of Conventional Changelog. The project follows
 
 ### Documentation
 
-- `docs/plans/m2-core.md` proposes the plan of the core: the settings, the
-  handshake, the connections service and the tests.
+- `docs/plans/m2-core.md` is the plan of the core: the settings, the handshake,
+  the connections service and the tests. ADR 0018 to 0022 record its decisions.
 - `docs/repositories.md` shows the seven released module libraries, and the work
   by milestone.
 - The guides name the test levels that each command runs, the level of an
@@ -25,6 +25,7 @@ with the section names of Conventional Changelog. The project follows
 
 ### Build System
 
+- The integration tests run on PostgreSQL 16, the oldest supported version.
 - CI finishes the run of every push to `main`. After a force push, the API check
   compares with the commit that was replaced, not with the new one.
 - `make format` wraps lines at 80 columns, the limit of `make lint`.
@@ -72,6 +73,7 @@ The first release. The API can change in any version before v1.0.0.
 
 ### Build System
 
+- The integration tests run on PostgreSQL 16, the oldest supported version.
 - The links follow the new names of `ocpicontract`, `ocpigateway` and `ocpisdk`
   (ADR 0012).
 - Integration tests run on PostgreSQL 19 with `testdb` of testkit.

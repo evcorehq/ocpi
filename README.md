@@ -18,7 +18,7 @@ uses and which modules the engine offers. It serves the two configuration
 modules of OCPI, Versions and Credentials, and the Core API of the
 [contract](https://github.com/evcorehq/ocpicontract).
 
-The core keeps no state in memory. Everything is in PostgreSQL 19, so any
+The core keeps no state in memory. Everything is in PostgreSQL, so any
 number of core instances can run behind one address.
 
 The core serves nothing yet: Versions and Credentials come with milestone
@@ -27,7 +27,7 @@ migrations.
 
 | It does | It never does, and where that lives |
 | --- | --- |
-| Serve the Versions and Credentials modules | Terminate TLS or call another party: [ocpigateway](https://github.com/evcorehq/ocpigateway) |
+| Serve the Versions and Credentials modules | Terminate TLS, or call another party outside the handshake: [ocpigateway](https://github.com/evcorehq/ocpigateway) |
 | Hold the parties, their roles, endpoints and tokens | Serve Locations, Sessions, CDRs or another functional module: one repository each, `ocpi-module-<name>` |
 | Serve the Core API | Define the Core API: [ocpicontract](https://github.com/evcorehq/ocpicontract) |
 
@@ -37,6 +37,7 @@ used alone, by any project.
 ## Requirements
 
 - Go 1.26 or later.
+- PostgreSQL 16 or later.
 - Docker, only to run the integration and end-to-end tests.
 
 ## Dependencies
@@ -48,7 +49,7 @@ modules:
 | --- | --- |
 | [`github.com/jackc/pgx/v5`](https://github.com/jackc/pgx) | PostgreSQL driver, behind `database/sql` |
 | [`github.com/golang-migrate/migrate/v4`](https://github.com/golang-migrate/migrate) | Runs the migrations ([ADR 0010](docs/adr/0010-golang-migrate.md)) |
-| [`github.com/evcorehq/testkit`](https://github.com/evcorehq/testkit) | Tests only: a PostgreSQL 19 database for each integration test |
+| [`github.com/evcorehq/testkit`](https://github.com/evcorehq/testkit) | Tests only: a PostgreSQL 16 database for each integration test |
 
 ## Documentation
 
