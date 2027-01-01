@@ -57,6 +57,7 @@ with the section names of Conventional Changelog. The project follows
 
 ### Build System
 
+- `ocpi` uses `ocpiapi` v0.1.0, the first release of that module.
 - The integration tests run on PostgreSQL 16, the oldest supported version.
 - CI finishes the run of every push to `main`. After a force push, the API check
   compares with the commit that was replaced, not with the new one.

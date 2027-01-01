@@ -1,6 +1,6 @@
 # M2 plan: the OCPI core
 
-- Status: Done, except the release v0.1.0 of `ocpiapi`
+- Status: Done
 - Date: 2027-01-01
 
 **Goal:** an install of the core registers with another platform over OCPI

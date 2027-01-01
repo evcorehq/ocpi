@@ -4,8 +4,8 @@ github.com/evcorehq/ocpi230http v0.5.0 h1:3pYNSBTNyX4USVKk+hh1dK5yS+bTBSofMrUenp
 github.com/evcorehq/ocpi230http v0.5.0/go.mod h1:togKC0HSljrDN0MfLOVAq777mkJJWoZXxXRT55V0+/4=
 github.com/evcorehq/ocpi230types v0.3.1 h1:ZO1FUu6tY8XJn9M5QKB2Z3uYqNsETWSK/h06v+ED+X8=
 github.com/evcorehq/ocpi230types v0.3.1/go.mod h1:RW8DikbmtU60i36vTGQejqubcXiJp8m6tyPp+UQ9xts=
-github.com/evcorehq/ocpiapi v0.0.0-20270101084920-c787f8c25629 h1:vSe3g5J2MXNNpUrqFA4yo9RupNUB1ouScP9Rqh0qj7s=
-github.com/evcorehq/ocpiapi v0.0.0-20270101084920-c787f8c25629/go.mod h1:WqVUvhlq4afHP4jm2Mt2z82et5UIzeRSjhmiIbxJ8IE=
+github.com/evcorehq/ocpiapi v0.1.0 h1:7fQbx968yjl1ZczshKmPNRl/09IGWrnVtRgDRUNiLUQ=
+github.com/evcorehq/ocpiapi v0.1.0/go.mod h1:iWvuf9dWkipuKI0TZEor7UHEb3iBQbiqVN1Q3lHGoGc=
 github.com/gabriel-vasile/mimetype v1.4.13 h1:46nXokslUBsAJE/wMsp5gtO500a4F3Nkz9Ufpk2AcUM=
 github.com/gabriel-vasile/mimetype v1.4.13/go.mod h1:d+9Oxyo1wTzWdyVUPMmXFvp4F9tea18J8ufA774AB3s=
 github.com/go-playground/assert/v2 v2.2.0 h1:JvknZsQTYeFEAhQwI4qEt9cyV5ONwRHC+lYKSsYSR8s=
