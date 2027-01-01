@@ -3,6 +3,11 @@
 - Date: 2026-12-26
 - Scope: parties, credentials, roles and endpoints, which the core stores (M2)
 
+**Since 2027-01-01** the engine does not support 2.1.1
+([ADR 0023](adr/0023-two-ocpi-versions.md)), and each operator gets its own roles
+and connections ([ADR 0026](adr/0026-one-address-for-each-operator.md)). The text
+below is the check as it was done.
+
 **Result:** one model holds the three versions. No table and no column belongs
 to one version only in M2. M6 and M7 each add one column. Two readings are
 decided and two are open. The contract needs three additions, the first one in

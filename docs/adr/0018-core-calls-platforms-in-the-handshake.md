@@ -4,6 +4,8 @@
 - Date: 2027-01-01
 - Changes: "the only piece that talks to other parties" in
   [0004](0004-gateway-carries-both-directions.md)
+- Changed by: [0024](0024-core-is-the-only-entrance.md): there is no gateway, and
+  a module sends its calls through the core
 
 ## Context
 

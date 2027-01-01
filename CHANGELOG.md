@@ -42,6 +42,9 @@ with the section names of Conventional Changelog. The project follows
 
 ### Documentation
 
+- Four decisions about the shape of the engine (ADR 0023 to 0026): OCPI 2.3.0 and
+  2.2.1 only, the core as the only entrance, modules that are turned on through
+  the API, and an address for each operator.
 - `docs/plans/m2-core.md` is the plan of the core: the settings, the handshake,
   the connections service and the tests. ADR 0018 to 0022 record its decisions.
 - `docs/repositories.md` shows the seven released module libraries, and the work

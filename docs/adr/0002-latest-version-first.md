@@ -4,6 +4,7 @@
 - Date: 2026-12-20
 - Changed by: [0016](0016-never-invent-data.md): a missing field stays missing, without
   a default
+- Changed by: [0023](0023-two-ocpi-versions.md): 2.1.1 is dropped
 - Completed by: [0015](0015-conversion-in-the-module-library.md): the library of
   each module converts between versions
 

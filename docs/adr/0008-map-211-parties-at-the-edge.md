@@ -1,6 +1,6 @@
 # 0008. OCPI 2.1.1 parties are mapped at the edge
 
-- Status: Accepted
+- Status: Superseded by [0023](0023-two-ocpi-versions.md)
 - Date: 2026-12-20
 - Changed by: [0016](0016-never-invent-data.md): a missing field stays missing, without
   a default

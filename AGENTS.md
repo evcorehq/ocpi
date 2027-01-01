@@ -7,19 +7,21 @@ the tools you need, the commands to run and the rules of the project.
 ## What this repository is
 
 `ocpi` is the core of the EVCore OCPI engine: Versions, Credentials, the
-party registry and the Core API that the gateway and the modules call.
+party registry, the Core API that the modules call, and the only entrance for
+other platforms (ADR 0024).
 
 What belongs here:
 
 - Serve the Versions and Credentials modules, and call those of another platform
   (ADR 0018).
 - Hold the parties, their roles, endpoints and tokens.
+- Forward the requests between other platforms and the modules, in both
+  directions (ADR 0024, milestone M3, not built yet).
 - Serve the Core API.
 
 What belongs to another piece. Do not add it here:
 
-- Terminate TLS, or call another party outside the handshake (ADR 0018):
-  [ocpigateway](https://github.com/evcorehq/ocpigateway).
+- Terminate TLS: a proxy or a load balancer in front of the core.
 - Serve Locations, Sessions, CDRs or another functional module: one repository
   each, `ocpi-module-<name>`.
 - Define the Core API:

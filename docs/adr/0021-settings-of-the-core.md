@@ -4,6 +4,9 @@
 - Date: 2027-01-01
 - Changes: the proposed names in
   [0011](0011-one-repository-installs-the-engine.md)
+- Changed by: [0024](0024-core-is-the-only-entrance.md),
+  [0025](0025-modules-are-turned-on-through-the-api.md) and
+  [0026](0026-one-address-for-each-operator.md), which end three settings
 
 ## Context
 
