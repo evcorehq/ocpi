@@ -47,27 +47,29 @@ serves both.
 Payments and Bookings are optional modules on separate branches of the
 specification. They are not in this map.
 
-## The repositories that exist
+## The state of the repositories
 
 | Repository | State | Next |
 | --- | --- | --- |
 | `ocpi.md` | The text of the three versions | Nothing |
-| `ocpi230types` | Complete | Nothing |
-| `ocpi230http` | Complete | The shared code of `ocpi230messages` |
+| `ocpi230types`, `ocpi230http` | Complete | Nothing |
+| `ocpilocations`, `ocpitokens`, `ocpitariffs`, `ocpisessions`, `ocpicdrs`, `ocpiinvoicereconciliation`, `ocpihubclientinfo` | OCPI 2.3.0 | M6 |
 | `ocpicontract` | The contract, version 0 | The additions in [data-model.md](data-model.md) |
 | `ocpi` | Tooling and the migration runner | M2 |
 | `ocpigateway` | Tooling | M3 |
 | `ocpisdk` | Tooling | M4 |
 | `ocpi211types` | Empty | M7 |
-| `ocpi230messages` | Six modules merged, Hub Client Info in review | Its code moves, then it is archived |
+| `ocpi230messages` | All its code is in the module libraries | The end: no new code |
 
-## The repositories to create
+The other repositories of this page hold only a README.
 
-| Order | Repositories | Needed for |
+## The order of the work
+
+| Milestone | Repositories | Result |
 | --- | --- | --- |
-| 1 | `ocpilocations` | The first move of code. It proves the layout before the others follow |
-| 2 | `ocpitokens`, `ocpitariffs`, `ocpisessions`, `ocpicdrs`, `ocpiinvoicereconciliation`, `ocpihubclientinfo` | The other code that exists |
-| 3 | `ocpiapi`, then `ocpi-module-locations` | M4 |
-| 4 | `ocpicommands`, `ocpichargingprofiles`, and the programs of the eight other modules | M5 |
-| 5 | `ocpi221types`, `ocpi221http` | M6 |
-| 6 | `ocpi211http` | M7 |
+| M2 | `ocpi`, and the service for connections in `ocpiapi` | Two installs register with each other |
+| M3 | `ocpigateway` | One public port for all traffic |
+| M4 | The rest of `ocpiapi`, `ocpi-module-locations`, `ocpisdk` | Two installs exchange Locations |
+| M5 | `ocpicommands`, `ocpichargingprofiles`, and the programs of the eight other modules | Every module of OCPI 2.3.0 |
+| M6 | `ocpi221types`, `ocpi221http` | OCPI 2.2.1 |
+| M7 | `ocpi211types`, `ocpi211http` | OCPI 2.1.1 |

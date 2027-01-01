@@ -10,6 +10,8 @@ with the section names of Conventional Changelog. The project follows
 
 ### Documentation
 
+- `docs/repositories.md` shows the seven released module libraries, and the work
+  by milestone.
 - The guides name the test levels that each command runs, the level of an
   example, the lint rules that are off, and what a release needs.
 - Four decisions: the API for a CSMS, the conversion between versions, missing
