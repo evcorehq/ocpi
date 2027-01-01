@@ -47,6 +47,7 @@ modules:
 
 | Module | Why |
 | --- | --- |
+| [`github.com/evcorehq/ocpi230http`](https://github.com/evcorehq/ocpi230http) | The HTTP messages, the credentials token and the version details of OCPI 2.3.0 |
 | [`github.com/jackc/pgx/v5`](https://github.com/jackc/pgx) | PostgreSQL driver, behind `database/sql` |
 | [`github.com/golang-migrate/migrate/v4`](https://github.com/golang-migrate/migrate) | Runs the migrations ([ADR 0010](docs/adr/0010-golang-migrate.md)) |
 | [`github.com/evcorehq/testkit`](https://github.com/evcorehq/testkit) | Tests only: a PostgreSQL 16 database for each integration test |

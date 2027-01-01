@@ -5,6 +5,9 @@ package migrations_test
 import (
 	"database/sql"
 	"errors"
+	"maps"
+	"strconv"
+	"sync"
 	"testing"
 
 	"github.com/evcorehq/ocpi/internal/migrations"
@@ -90,6 +93,48 @@ func TestTables_Refuse(t *testing.T) {
 	}
 }
 
+// Of several writers that add a current token at once, one succeeds
+// (docs/data-model.md).
+func TestTables_OneCurrentToken(t *testing.T) {
+	t.Parallel()
+
+	const (
+		writers = 8
+		winners = 1
+	)
+
+	var (
+		database = testdb.Pool(t)
+		codes    = make(chan string, writers)
+		group    sync.WaitGroup
+	)
+
+	execute(t, database, addConnection)
+
+	for writer := range writers {
+		token := addToken + `'INCOMING', 'CURRENT', sha256('` +
+			strconv.Itoa(writer) + `'), NULL` + fromConnection
+
+		group.Go(func() { codes <- execute(t, database, token) })
+	}
+
+	group.Wait()
+	close(codes)
+
+	count := map[string]int{}
+	for code := range codes {
+		count[code]++
+	}
+
+	want := map[string]int{
+		accepted:        winners,
+		uniqueViolation: writers - winners,
+	}
+	if !maps.Equal(count, want) {
+		t.Errorf("the codes are %v, want %v", count, want)
+	}
+}
+
 // oneToken returns a database with a connection and its current token.
 func oneToken(t *testing.T) *sql.DB {
 	t.Helper()
@@ -120,7 +165,9 @@ func execute(t *testing.T, database *sql.DB, statement string) string {
 
 	var refused *pgconn.PgError
 	if !errors.As(err, &refused) {
-		t.Fatalf("%s: %v", statement, err)
+		t.Errorf("%s: %v", statement, err)
+
+		return err.Error()
 	}
 
 	return refused.Code

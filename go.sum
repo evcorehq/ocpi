@@ -35,6 +35,10 @@ github.com/docker/go-units v0.5.0 h1:69rxXcBk27SvSaaxTtLh/8llcHD8vYHT7WSdRZ/jvr4
 github.com/docker/go-units v0.5.0/go.mod h1:fgPhTUdO+D/Jk86RDLlptpiXQzgHJF7gydDDbaIK4Dk=
 github.com/ebitengine/purego v0.10.1 h1:dewVBCBT2GaMu1SrNTYxQhgQBethzfhiwvZiLGP/qyY=
 github.com/ebitengine/purego v0.10.1/go.mod h1:iIjxzd6CiRiOG0UyXP+V1+jWqUXVjPKLAI0mRfJZTmQ=
+github.com/evcorehq/ocpi230http v0.5.0 h1:3pYNSBTNyX4USVKk+hh1dK5yS+bTBSofMrUenpWFmPM=
+github.com/evcorehq/ocpi230http v0.5.0/go.mod h1:togKC0HSljrDN0MfLOVAq777mkJJWoZXxXRT55V0+/4=
+github.com/evcorehq/ocpi230types v0.3.1 h1:ZO1FUu6tY8XJn9M5QKB2Z3uYqNsETWSK/h06v+ED+X8=
+github.com/evcorehq/ocpi230types v0.3.1/go.mod h1:RW8DikbmtU60i36vTGQejqubcXiJp8m6tyPp+UQ9xts=
 github.com/evcorehq/testkit v0.1.2-0.20270101081946-4ed664336b49 h1:V3+/UeBQvCoSnlwV1EZReH0pnPG++/ydW8Ev/zI9hVI=
 github.com/evcorehq/testkit v0.1.2-0.20270101081946-4ed664336b49/go.mod h1:W4dIwcoOR5WqKPsxDdiUzdub1jI7NEhjSbGppFpNiAE=
 github.com/felixge/httpsnoop v1.1.0 h1:3YtUj32ZZkqZtt3sZZsClsymw/QDuVfpNhoA31zeORc=
