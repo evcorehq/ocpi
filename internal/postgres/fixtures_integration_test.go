@@ -13,13 +13,30 @@ import (
 	"github.com/evcorehq/testkit/testdb"
 )
 
+// The tokens that the other platform sends to us.
+const (
+	tokenA = "token-a"
+	tokenB = "token-b"
+	tokenC = "token-c"
+)
+
+// The sizes of a page and of a list of roles.
+const (
+	none = 0
+	one  = 1
+)
+
 const (
 	netherlands = "NL"
 	theParty    = "TNM"
+	hubID       = "HUB"
+	versionsURL = "https://platform.example/ocpi/versions"
 	logoWidth   = 512
 	logoHeight  = 256
 	belgium     = "BE"
 	belgianID   = "BEC"
+	theirToken  = "their-token"
+	unknownID   = "00000000-0000-4000-8000-000000000000"
 )
 
 // execute runs a statement of a test.
