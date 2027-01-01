@@ -296,7 +296,7 @@ eight operations above, and release v0.1.0.
 
 ### Task 3: parties and tables
 
-**Files:** `internal/registry/`, `migrations/0001_connections.up.sql`,
+**Files:** `internal/registry/`, `internal/migrations/0001_connection.up.sql`,
 `internal/postgres/`, `sqlc.yaml`, `internal/obligations/obligations.go`
 
 **Produces:**
