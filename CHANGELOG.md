@@ -8,6 +8,10 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### Features
+
+- The tables of the connections to other platforms.
+
 ### Documentation
 
 - `docs/plans/m2-core.md` is the plan of the core: the settings, the handshake,
