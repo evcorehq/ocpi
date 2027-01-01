@@ -16,6 +16,8 @@ with the section names of Conventional Changelog. The project follows
 - The tables of the connections to other platforms.
 - The core reads its settings from a closed list of environment variables (ADR
   0021).
+- The client for the Versions and Credentials modules of other platforms. It
+  refuses private addresses, redirects and answers above 1 MiB.
 
 ### Documentation
 
