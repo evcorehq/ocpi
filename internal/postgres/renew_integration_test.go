@@ -40,7 +40,8 @@ func TestRenew_KeepsBothTokens(t *testing.T) {
 	wantTokens(t, store, tokenA, tokenC)
 }
 
-// Of the renewals that start at the same time, one runs.
+// Of the renewals that start at the same time, one runs. Only its token is
+// saved, beside the current one.
 func TestRenew_OneRuns(t *testing.T) {
 	t.Parallel()
 
@@ -50,24 +51,54 @@ func TestRenew_OneRuns(t *testing.T) {
 		store        = newStore(t)
 		role         = roleOf(t, netherlands, theParty)
 		connectionID = registered(t, store, tokenA, role)
-		results      = make(chan error, writers)
+		errs         [writers]error
 		group        sync.WaitGroup
+		started      int
 	)
 
+	token := func(writer int) string { return tokenB + strconv.Itoa(writer) }
+
 	for writer := range writers {
-		hash := hashOf(t, tokenB+strconv.Itoa(writer))
+		hash := hashOf(t, token(writer))
 
 		group.Go(func() {
-			results <- store.Renew(t.Context(), connectionID, hash)
+			errs[writer] = store.Renew(t.Context(), connectionID, hash)
 		})
 	}
 
 	group.Wait()
-	close(results)
 
-	if won := winners(t, results, registry.ErrRenewing); won != one {
-		t.Errorf("%d renewals started, want 1", won)
+	for writer, err := range errs {
+		if isStarted(t, store, token(writer), err) {
+			started++
+		}
 	}
+
+	wantTokens(t, store, tokenA)
+
+	if started != one {
+		t.Errorf("%d renewals started, want 1", started)
+	}
+}
+
+// isStarted reports whether the renewal with the token started. It checks the
+// error, and that only a started renewal saved its token.
+func isStarted(
+	t *testing.T, store *postgres.Store, token string, err error,
+) bool {
+	t.Helper()
+
+	_, saved := store.ByToken(t.Context(), hashOf(t, token))
+	if err == nil && saved == nil {
+		return true
+	}
+
+	if !errors.Is(err, registry.ErrRenewing) ||
+		!errors.Is(saved, registry.ErrUnknown) {
+		t.Errorf("Renew: %v, and its token: %v", err, saved)
+	}
+
+	return false
 }
 
 // A PUT without a valid answer keeps its token until the next success
