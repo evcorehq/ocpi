@@ -241,7 +241,15 @@ func TestCore_HidesSecrets(t *testing.T) {
 
 	text := fmt.Sprintf("%v %+v %#v %s", got, got, got, got.APIToken) +
 		logged.String()
-	for name, secret := range required() {
+	secrets := required()
+	// The key is decoded, so its bytes can show too.
+	key := got.TokenKey.Value()
+	secrets["the bytes of the key"] = fmt.Sprintf("%v", key[:])
+	secrets["the key in Go syntax"] = strings.Trim(
+		fmt.Sprintf("%#v", key[:]), "[]byte{}",
+	)
+
+	for name, secret := range secrets {
 		if name != envPublicURL && strings.Contains(text, secret) {
 			t.Errorf("the text shows %s", name)
 		}
