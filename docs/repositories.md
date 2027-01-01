@@ -53,7 +53,7 @@ specification. They are not in this map.
 | --- | --- | --- |
 | `ocpi.md` | The text of the three versions | Nothing |
 | `ocpi230types`, `ocpi230http` | Complete | Nothing |
-| `ocpilocations`, `ocpitokens`, `ocpitariffs`, `ocpisessions`, `ocpicdrs`, `ocpiinvoicereconciliation`, `ocpihubclientinfo` | OCPI 2.3.0 | M6 |
+| `ocpilocations`, `ocpitokens`, `ocpitariffs`, `ocpisessions`, `ocpicdrs`, `ocpiinvoicereconciliation`, `ocpihubclientinfo` | OCPI 2.3.0 | M6 and M7, for the modules in those versions |
 | `ocpicontract` | The contract, version 0 | The additions in [data-model.md](data-model.md) |
 | `ocpi` | Tooling and the migration runner | M2 |
 | `ocpigateway` | Tooling | M3 |
@@ -71,5 +71,5 @@ The other repositories of this page hold only a README.
 | M3 | `ocpigateway` | One public port for all traffic |
 | M4 | The rest of `ocpiapi`, `ocpi-module-locations`, `ocpisdk` | Two installs exchange Locations |
 | M5 | `ocpicommands`, `ocpichargingprofiles`, and the programs of the eight other modules | Every module of OCPI 2.3.0 |
-| M6 | `ocpi221types`, `ocpi221http` | OCPI 2.2.1 |
-| M7 | `ocpi211types`, `ocpi211http` | OCPI 2.1.1 |
+| M6 | `ocpi221types`, `ocpi221http`, and each library whose module is in OCPI 2.2.1 | OCPI 2.2.1 |
+| M7 | `ocpi211types`, `ocpi211http`, and each library whose module is in OCPI 2.1.1 | OCPI 2.1.1 |
