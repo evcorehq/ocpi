@@ -1,0 +1,67 @@
+# The core of the OCPI engine and its PostgreSQL 16 database.
+#
+#   export OCPI_PUBLIC_URL=https://ocpi.example.com
+#   for name in TOKEN_KEY GATEWAY_TOKEN MODULES_TOKEN API_TOKEN; do
+#     export "OCPI_$name=$(openssl rand -hex 32)"
+#   done
+#   docker compose up --build --wait
+#
+# Keep the values: after the loss of OCPI_TOKEN_KEY, every platform has to
+# register again.
+#
+# Port 8180 is for other platforms. It has no TLS, so put a proxy with TLS in
+# front of it, at OCPI_PUBLIC_URL. Port 8181 has the connections service and the
+# Core API, and is private. Both listen on this host only. OCPI_PORT and
+# OCPI_API_PORT choose other ports of the host.
+#
+# modules.conf names the modules. To use a database of your own, set
+# OCPI_DATABASE_URL.
+
+name: ocpi
+
+services:
+  # The password is not a secret: no port of the database leaves the network of
+  # this file.
+  database:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ocpi
+      POSTGRES_USER: ocpi
+      POSTGRES_PASSWORD: ocpi
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ocpi -d ocpi"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    restart: unless-stopped
+
+  # The core runs the migrations when it starts.
+  core:
+    build: .
+    environment:
+      OCPI_DATABASE_URL: "${OCPI_DATABASE_URL:-postgres://ocpi:ocpi@database:5432/ocpi?sslmode=disable}"
+      OCPI_PUBLIC_URL: "${OCPI_PUBLIC_URL:?set it to the https URL that other platforms use}"
+      OCPI_TOKEN_KEY: "${OCPI_TOKEN_KEY:?set it to the output of openssl rand -hex 32, and keep it}"
+      OCPI_GATEWAY_TOKEN: "${OCPI_GATEWAY_TOKEN:?set it to the output of openssl rand -hex 32}"
+      OCPI_MODULES_TOKEN: "${OCPI_MODULES_TOKEN:?set it to the output of openssl rand -hex 32}"
+      OCPI_API_TOKEN: "${OCPI_API_TOKEN:?set it to the output of openssl rand -hex 32}"
+      OCPI_MODULES_FILE: /etc/ocpi/modules.conf
+      OCPI_ALLOW_PRIVATE_ADDRESSES: "${OCPI_ALLOW_PRIVATE_ADDRESSES:-false}"
+      OCPI_LOG_LEVEL: "${OCPI_LOG_LEVEL:-info}"
+    volumes:
+      - ./modules.conf:/etc/ocpi/modules.conf:ro
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${OCPI_PORT:-8180}:8180"
+      - "127.0.0.1:${OCPI_API_PORT:-8181}:8181"
+    # Longer than the 30 seconds that a running request gets to end.
+    stop_grace_period: 40s
+    restart: unless-stopped
+
+volumes:
+  database:

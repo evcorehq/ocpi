@@ -21,9 +21,8 @@ modules of OCPI, Versions and Credentials, and the Core API of the
 The core keeps no state in memory. Everything is in PostgreSQL, so any
 number of core instances can run behind one address.
 
-The core serves nothing yet: Versions and Credentials come with milestone
-M2. Today the repository holds its tooling and the runner of the database
-migrations.
+The core speaks OCPI 2.3.0. The gateway and the modules are not there yet, so
+platforms can register with each other, and not more.
 
 | It does | It never does, and where that lives |
 | --- | --- |
@@ -34,11 +33,51 @@ migrations.
 `ocpi` is one piece of the EVCore OCPI engine. Every piece can be
 used alone, by any project.
 
+## Start the core
+
+You need Docker with Compose. Make the secrets, and keep them: after the loss of
+`OCPI_TOKEN_KEY`, every platform has to register again.
+
+```sh
+export OCPI_PUBLIC_URL=https://ocpi.example.com
+for name in TOKEN_KEY GATEWAY_TOKEN MODULES_TOKEN API_TOKEN; do
+  export "OCPI_$name=$(openssl rand -hex 32)"
+done
+docker compose up --build --wait
+```
+
+| Address | For | Serves |
+| --- | --- | --- |
+| `127.0.0.1:8180` | Other platforms | Versions and Credentials. Put a proxy with TLS in front of it, at `OCPI_PUBLIC_URL` |
+| `127.0.0.1:8181` | Your CSMS, the gateway and the modules | The [connections service](https://github.com/evcorehq/ocpiapi) in REST and gRPC, and the Core API. Keep it private |
+
+Say who you are, and invite another platform:
+
+```sh
+curl -X PUT localhost:8181/v1/roles -H "Authorization: Bearer $OCPI_API_TOKEN" \
+  -d '{"roles":[{"role":"CPO","countryCode":"NL","partyId":"ABC",
+       "businessDetails":{"name":"My company"}}]}'
+curl -X POST localhost:8181/v1/connections \
+  -H "Authorization: Bearer $OCPI_API_TOKEN" -d '{}'
+```
+
+Give the `token` and the `versionsUrl` of the answer to the operator of that
+platform. When you get them from another operator, register with them:
+
+```sh
+curl -X POST localhost:8181/v1/connections:register \
+  -H "Authorization: Bearer $OCPI_API_TOKEN" \
+  -d '{"versionsUrl":"https://platform.example/versions","token":"..."}'
+```
+
+[ADR 0021](docs/adr/0021-settings-of-the-core.md) lists every setting.
+
 ## Requirements
 
 - Go 1.26 or later.
 - PostgreSQL 16 or later.
-- Docker, only to run the integration and end-to-end tests.
+- Docker, to start the core with Compose, and to run the integration and
+  end-to-end tests.
 
 ## Dependencies
 
@@ -49,9 +88,9 @@ modules:
 | --- | --- |
 | [`github.com/evcorehq/ocpi230http`](https://github.com/evcorehq/ocpi230http) | The HTTP messages, the credentials token and the version details of OCPI 2.3.0 |
 | [`github.com/evcorehq/ocpi230types`](https://github.com/evcorehq/ocpi230types) | The types of OCPI 2.3.0 |
+| [`github.com/evcorehq/ocpicontract`](https://github.com/evcorehq/ocpicontract) | The module configuration, and the contract of the Core API |
 | [`github.com/evcorehq/ocpiapi`](https://github.com/evcorehq/ocpiapi) | The connections service for an operator and a CSMS ([ADR 0014](docs/adr/0014-csms-api.md)) |
 | [`google.golang.org/grpc`](https://github.com/grpc/grpc-go), [`google.golang.org/protobuf`](https://github.com/protocolbuffers/protobuf-go), [`github.com/grpc-ecosystem/grpc-gateway/v2`](https://github.com/grpc-ecosystem/grpc-gateway) | Serve the connections service in gRPC and REST |
-| [`github.com/evcorehq/ocpicontract`](https://github.com/evcorehq/ocpicontract) | The module configuration, and the contract of the Core API |
 | [`github.com/jackc/pgx/v5`](https://github.com/jackc/pgx) | PostgreSQL driver, behind `database/sql` |
 | [`github.com/golang-migrate/migrate/v4`](https://github.com/golang-migrate/migrate) | Runs the migrations ([ADR 0010](docs/adr/0010-golang-migrate.md)) |
 | [`github.com/evcorehq/testkit`](https://github.com/evcorehq/testkit) | Tests only: a PostgreSQL 16 database for each integration test |
