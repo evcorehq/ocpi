@@ -1,6 +1,6 @@
 # M2 plan: the OCPI core
 
-- Status: Accepted
+- Status: Done, except the release v0.1.0 of `ocpiapi`
 - Date: 2027-01-01
 
 **Goal:** an install of the core registers with another platform over OCPI
@@ -273,12 +273,12 @@ and the docs it changes.
 **Files:** `docs/adr/0018` to `0022`, `docs/data-model.md`, `docs/testing.md`,
 `AGENTS.md`
 
-- [ ] One record for each of C1 to C5. ADR 0004, 0005, 0010 and 0011 get a
+- [x] One record for each of C1 to C5. ADR 0004, 0005, 0010 and 0011 get a
   "Changed by" line.
-- [ ] `data-model.md` gets the additions of "Tables" and the changed row of "PUT
+- [x] `data-model.md` gets the additions of "Tables" and the changed row of "PUT
   gets no valid answer". `AGENTS.md` says that the core calls other platforms
   for Versions and Credentials.
-- [ ] Run `make lint-md`. Expected: pass.
+- [x] Run `make lint-md`. Expected: pass.
 
 ### Task 2: the connections service, in ocpiapi
 
@@ -289,10 +289,10 @@ and the docs it changes.
 **Produces:** the Go package `github.com/evcorehq/ocpiapi/connections`, with the
 eight operations above, and release v0.1.0.
 
-- [ ] `TestService_Operations`: the service has exactly the eight operations,
+- [x] `TestService_Operations`: the service has exactly the eight operations,
   and each one has the REST path of the table.
-- [ ] `TestTokens_AreRedacted`: every field named `token` has `debug_redact`.
-- [ ] Write the proto. Run `make proto proto-check check`. Expected: pass.
+- [x] `TestTokens_AreRedacted`: every field named `token` has `debug_redact`.
+- [x] Write the proto. Run `make proto proto-check check`. Expected: pass.
 
 ### Task 3: parties and tables
 
@@ -331,23 +331,23 @@ var (
     ErrRenewing      = errors.New("a renewal is running")
 )
 
-func Choose(candidates []Connection, party ocpi230http.Party) (Connection, bool)
+func Best(candidates []Connection, party ocpi230http.Party) []Connection
 ```
 
-- [ ] `TestChoose`, a table: a direct connection wins over an older Hub; the
+- [x] `TestBest`, a table: a direct connection wins over an older Hub; the
   older of two direct ones wins; a `PENDING` one never wins.
-- [ ] `TestMigrations_FixedList`: the names of the migration files are exactly
+- [x] `TestMigrations_FixedList`: the names of the migration files are exactly
   the list in the test (ADR 0010).
-- [ ] `TestRegister_OneWinner`: 8 goroutines save a registration for one
+- [x] `TestRegister_OneWinner`: 8 goroutines save a registration for one
   `CREDENTIALS_TOKEN_A`. One succeeds, 7 get `ErrRegistered`, and the connection
   has one current token in each direction. Record it in the obligations.
-- [ ] `TestRegister_KeepsOtherConnections`: a second connection with the same
+- [x] `TestRegister_KeepsOtherConnections`: a second connection with the same
   party keeps its rows.
-- [ ] `TestListConnections_Statements`: a page of 50 connections costs as many
+- [x] `TestListConnections_Statements`: a page of 50 connections costs as many
   statements as a page of 1. Record it in the obligations.
-- [ ] `TestFindParty_IgnoresCase`: a role saved as `nl`, `tnm` is stored and
+- [x] `TestFindParty_IgnoresCase`: a role saved as `nl`, `tnm` is stored and
   found as `NL`, `TNM`.
-- [ ] Write the code. Run `make check`. Expected: pass.
+- [x] Write the code. Run `make check`. Expected: pass.
 
 ### Task 4: settings and token encryption
 
@@ -366,15 +366,15 @@ func (s Sealer) Seal(connectionID string, token ocpi230http.CredentialsToken) ([
 func (s Sealer) Open(connectionID string, sealed []byte) (ocpi230http.CredentialsToken, error)
 ```
 
-- [ ] `TestLoad_Refuses`, a table: each required setting empty; an `http` public
+- [x] `TestLoad_Refuses`, a table: each required setting empty; an `http` public
   URL, and one with a query; a key of 31 bytes; a token of 31 characters; two
   equal tokens. The error names the variable and never holds the value.
-- [ ] `TestNew`: 32 random bytes give 64 characters in hexadecimal, the maximum
+- [x] `TestNew`: 32 random bytes give 64 characters in hexadecimal, the maximum
   of the spec.
-- [ ] `TestSealer_RefusesAnotherConnection`: a text that was sealed for
+- [x] `TestSealer_RefusesAnotherConnection`: a text that was sealed for
   connection A does not open for connection B. Nor does one with a changed byte,
   or with another key.
-- [ ] Write the code. Run `make check`. Expected: pass.
+- [x] Write the code. Run `make check`. Expected: pass.
 
 ### Task 5: the client to other platforms
 
@@ -394,20 +394,20 @@ func (c Client) Delete(ctx context.Context, endpoint types.URL, token ocpi230htt
 The errors are `ErrNoAnswer`, `ErrRefused` (with both status codes),
 `ErrVersion` and `ErrEndpoints`.
 
-- [ ] `TestDiscover`, against `httptest.NewTLSServer`: two GET requests with the
+- [x] `TestDiscover`, against `httptest.NewTLSServer`: two GET requests with the
   token in Base64 and new message IDs, and no `OCPI-to-*` or `OCPI-from-*`
   header, because those "SHALL NOT be used with these modules" (Message Routing
   Headers).
-- [ ] `TestDiscover_Refuses`, a table: no 2.3.0 gives `ErrVersion`; no
+- [x] `TestDiscover_Refuses`, a table: no 2.3.0 gives `ErrVersion`; no
   `credentials` gives `ErrEndpoints`; an `http` URL in the list, a redirect,
   HTML, a body of 1 MiB and one byte, and a server that never answers give
   `ErrNoAnswer`.
-- [ ] `TestDial_RefusesPrivateAddresses`, a table: `127.0.0.1`, `::1`,
+- [x] `TestCheckAddress`, a table: `127.0.0.1`, `::1`,
   `10.0.0.1`, `fd00::1`, `::ffff:10.0.0.1` and a host name that resolves to one
   of them are refused by default and accepted with the setting.
   `169.254.169.254` and `fe80::1` are always refused.
-- [ ] `TestErrors_HoldNoToken`: no error text has the token.
-- [ ] Write the code. Run `make check`. Expected: pass.
+- [x] `TestErrors_HoldNoToken`: no error text has the token.
+- [x] Write the code. Run `make check`. Expected: pass.
 
 ### Task 6: Versions and Credentials
 
@@ -415,16 +415,16 @@ The errors are `ErrNoAnswer`, `ErrRefused` (with both status codes),
 
 **Consumes:** `registry`, `tokens` and `peer`.
 
-- [ ] `TestCredentials_Answers`: one case for each row of "Answers".
-- [ ] `TestVersionDetails_LeavesOutCustomModules`: `locations` is listed and
+- [x] `TestCredentials_Answers`: one case for each row of "Answers".
+- [x] `TestVersionDetails_LeavesOutCustomModules`: `locations` is listed and
   `nltnm-tokens` is not.
-- [ ] `TestPost_TwoAtOnce`, on PostgreSQL: one answer is 201 and the other is
+- [x] `TestPost_TwoAtOnce`, on PostgreSQL: one answer is 201 and the other is
   405.
-- [ ] `TestGet_ReturnsTheTokenOfTheCaller`: the token in the answer is the one
+- [x] `TestGet_ReturnsTheTokenOfTheCaller`: the token in the answer is the one
   of the request.
-- [ ] `FuzzCredentialsRequest`: the headers and the body never cause a panic or
+- [x] `FuzzCredentialsRequest`: the headers and the body never cause a panic or
   an HTTP 5xx.
-- [ ] Write the code. Run `make check test-fuzz`. Expected: pass.
+- [x] Write the code. Run `make check test-fuzz`. Expected: pass.
 
 ### Task 7: our side of the handshake, and the connections service
 
@@ -432,68 +432,68 @@ The errors are `ErrNoAnswer`, `ErrRefused` (with both status codes),
 
 **Consumes:** `ocpiapi/connections` v0.1.0.
 
-- [ ] `TestRegister_AnotherInstanceAnswers`, on PostgreSQL: two cores on one
+- [x] `TestRegister_AnotherInstanceAnswers`, on PostgreSQL: two cores on one
   database. The fake platform calls the second one with our new token during the
   POST, and gets the version details.
-- [ ] `TestRegister_LostAnswer`: the fake platform registers us and closes the
+- [x] `TestRegister_Fails`: the fake platform registers us and closes the
   connection. Our connection goes, and the error says what the other operator
   must do. It holds no token.
-- [ ] `TestUpdateCredentials_LostAnswer`: the fake platform saves the new token
+- [x] `TestUpdate_LostAnswer`: the fake platform saves the new token
   and closes the connection. Both of our tokens still work, also after a renewal
   that is refused. A renewal that succeeds removes them.
-- [ ] `TestUpdateCredentials_Refused`: only the old token still works.
-- [ ] `TestService_Errors`: one case for each row of the gRPC status table.
-- [ ] `TestDeleteConnection_NoAnswer`: the connection goes, and the response
+- [x] `TestUpdate_Refuses`: only the old token still works.
+- [x] `TestService_Errors`: one case for each row of the gRPC status table.
+- [x] `TestDeleteConnection_NoAnswer`: the connection goes, and the response
   says that the other platform was not told.
-- [ ] `TestListConnections_NoTokens`: no response but the one of
+- [x] `TestListConnections_NoTokens`: no response but the one of
   `CreateConnection` has a token.
-- [ ] Write the code. Run `make check`. Expected: pass.
+- [x] Write the code. Run `make check`. Expected: pass.
 
 ### Task 8: the Core API
 
 **Files:** `internal/coreapi/`
 
-- [ ] `TestContract`: each answer is valid against the schemas of
+- [x] `TestContract`: each answer is valid against the schemas of
   `ocpicontract.OpenAPI()`.
-- [ ] `TestCallers`, a table of the three operations by four callers (gateway,
+- [x] `TestCallers`, a table of the three operations by four callers (gateway,
   modules, CSMS, no token): 200, 401 or 403 as the contract says. A module that
   asks for an endpoint gets 403.
-- [ ] `TestTokenCheck`: a registered, a `PENDING`, an old and an unknown token.
-- [ ] `BenchmarkTokenCheck` and `BenchmarkFindParty`: the named hot paths of
+- [x] `TestTokenCheck`: a registered, a `PENDING`, an old and an unknown token.
+- [x] `BenchmarkTokenCheck` and `BenchmarkFindParty`: the named hot paths of
   testing.md.
-- [ ] Write the code. Run `make check test-bench`. Expected: pass.
+- [x] Write the code. Run `make check test-bench`. Expected: pass.
 
 ### Task 9: the program and the install
 
 **Files:** `cmd/ocpi/`, `Dockerfile`, `compose.yaml`, `modules.conf`,
 `README.md`
 
-- [ ] `TestRun_StopsCleanly`: after SIGTERM, a running request ends and the
+- [x] `TestRun_StopsCleanly`: after SIGTERM, a running request ends and the
   program exits with 0.
-- [ ] `compose.yaml` starts PostgreSQL 16 and the core, and publishes both ports
+- [x] `compose.yaml` starts PostgreSQL 16 and the core, and publishes both ports
   on `127.0.0.1` only. Until M3, the operator puts a proxy with TLS in front of
   port 8180.
-- [ ] Run the commands of the README on a clean host. Expected: `docker compose
+- [x] Run the commands of the README on a clean host. Expected: `docker compose
   up --wait` ends with 0, and `POST /v1/connections` returns a token.
 
 ### Task 10: the exit gate
 
-**Files:** `e2e/handshake_e2e_test.go`, `e2e/compose.e2e.yaml`, `e2e/tlsproxy/`,
-`e2e/gocpi/`
+**Files:** `e2e/handshake_e2e_test.go`, `e2e/compose.e2e.yaml`, `e2e/gocpi/`,
+`internal/testutil/`
 
 Each install is a compose project of its own, with private addresses allowed. A
 small proxy ends TLS for both, with a test CA that the core reads through
 `SSL_CERT_FILE`.
 
-- [ ] `TestHandshake_TwoInstalls`, with the comment `// Scenario: M2 exit gate
+- [x] `TestHandshake_TwoInstalls`, with the comment `// Scenario: M2 exit gate
   "two installs register with each other"`: register, renew from each side, and
   unregister. After each step, both sides list the same status, and every old
   token gets 401.
-- [ ] `TestHandshake_Gocpi`, twice: `gocpi` registers with us, and we register
+- [x] `TestHandshake_Gocpi`, twice: `gocpi` registers with us, and we register
   with `gocpi`.
-- [ ] When the two disagree, the text of the spec decides. Record each
+- [x] When the two disagree, the text of the spec decides. Record each
   difference in `e2e/gocpi/README.md`.
-- [ ] Run `make test`. Expected: pass, with `e2e` in the output.
+- [x] Run `make test`. Expected: pass, with `e2e` in the output.
 
 ## Left for later
 

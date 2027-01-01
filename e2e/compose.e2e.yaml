@@ -1,0 +1,15 @@
+# The changes of the end-to-end tests to compose.yaml: the core trusts the test
+# authority, and finds the other platforms on the host of the test.
+# internal/testutil uses this file.
+
+services:
+  core:
+    environment:
+      SSL_CERT_FILE: /etc/ocpi/ca.pem
+    volumes:
+      - "${OCPI_E2E_CA:?the path of the certificate of the test authority}:/etc/ocpi/ca.pem:ro"
+    extra_hosts:
+      - "one.ocpi.test:host-gateway"
+      - "other.ocpi.test:host-gateway"
+      - "peer.ocpi.test:host-gateway"
+    restart: "no"

@@ -9,9 +9,9 @@
 //
 // # Status
 //
-// This package exports nothing yet. Versions and Credentials come with
-// milestone M2. Today the module holds its tooling and the runner of the
-// database migrations.
+// This package exports nothing: the core is the program in cmd/ocpi. It speaks
+// OCPI 2.3.0, and other platforms can register with it. The gateway and the
+// modules are not there yet.
 //
 // # The other parts of the engine
 //

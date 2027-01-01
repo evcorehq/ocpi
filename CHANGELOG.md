@@ -37,6 +37,8 @@ with the section names of Conventional Changelog. The project follows
   renew, list and end a connection.
 - The program `ocpi`, its Docker image and a Compose file start the core with a
   PostgreSQL 16. The README shows how to invite and register platforms.
+- The end-to-end tests: two installs register, renew and unregister with each
+  other, and the core does the same with gocpi, an independent implementation.
 
 ### Documentation
 
