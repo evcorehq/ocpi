@@ -137,8 +137,7 @@ func (c Client) Delete(
 }
 
 // CheckURL returns an error if the URL is not https or has no host. The spec
-// protects the
-// interfaces "with SSL", and another scheme would show the token.
+// protects the interfaces "with SSL", and another scheme would show the token.
 func CheckURL(address ocpi230types.URL) error {
 	parsed, err := url.Parse(address.Value())
 	if err != nil || parsed.Hostname() == "" ||
