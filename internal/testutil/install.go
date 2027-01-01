@@ -39,6 +39,8 @@ func (s *Sandbox) Start(t *testing.T, host, partyID string) *Install {
 	apiToken := secret(t)
 	environment := append(
 		os.Environ(),
+		// Empty: the database of the compose file, never one of the developer.
+		"OCPI_DATABASE_URL=",
 		"OCPI_PUBLIC_URL="+front.URL,
 		"OCPI_TOKEN_KEY="+secret(t),
 		"OCPI_GATEWAY_TOKEN="+secret(t),
@@ -52,7 +54,8 @@ func (s *Sandbox) Start(t *testing.T, host, partyID string) *Install {
 	)
 
 	engine := project{
-		name: "ocpi-e2e-" + strings.ToLower(partyID),
+		// A name of its own, so that two runs on one host don't meet.
+		name: "ocpi-e2e-" + strings.ToLower(partyID+"-"+rand.Text()),
 		root: rootOf(t), environment: environment,
 	}
 
@@ -63,7 +66,8 @@ func (s *Sandbox) Start(t *testing.T, host, partyID string) *Install {
 			t.Logf("log of %s:\n%s", host, engine.compose(ctx, t, "logs", core))
 		}
 
-		engine.compose(ctx, t, "down", "--volumes", "--timeout", "5")
+		engine.compose(ctx, t, "down", "--volumes", "--rmi", "local",
+			"--timeout", "5")
 	})
 
 	engine.compose(t.Context(), t, "up", "--build", "--wait")
@@ -131,6 +135,9 @@ func (i *Install) Accepted(t *testing.T) int {
 
 	var accepted int
 
+	//nolint:exhaustruct_v5 // the other fields keep their defaults
+	client := &http.Client{Timeout: clientTimeout}
+
 	for _, text := range i.Tokens() {
 		request := must[*http.Request](t)(http.NewRequestWithContext(
 			t.Context(), http.MethodGet, i.local+"/ocpi/versions", http.NoBody,
@@ -141,7 +148,7 @@ func (i *Install) Accepted(t *testing.T) int {
 			ocpi230http.NewCredentialsToken(text),
 		).WriteAuthorization(request.Header)
 
-		response, err := http.DefaultClient.Do(request)
+		response, err := client.Do(request)
 		if err != nil {
 			t.Fatal(err)
 		}

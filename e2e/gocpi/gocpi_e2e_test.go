@@ -197,7 +197,9 @@ func correct(next http.Handler) http.Handler {
 	)
 }
 
-// gocpi registers with us and we register with gocpi, on one install.
+// Scenario: M2 exit gate "one install does the same with gocpi", in both
+// directions (ADR 0017). It has every request of OCPI 2.3.0
+// Edition 2, Credentials module.
 func TestHandshake_Gocpi(t *testing.T) {
 	sandbox := testutil.NewSandbox(t)
 	install := sandbox.Start(t, testutil.HostOne, "GOT")
@@ -243,6 +245,8 @@ func gocpiRegisters(
 		t.Errorf("GET returns %+v, want %+v", read, ours)
 	}
 
+	wantAccepted(t, install, "POST", 1)
+
 	updated := send[v230.Credentials](
 		t, platform, http.MethodPut, endpoint, ours.Token, platform.renew(),
 	)
@@ -252,9 +256,17 @@ func gocpiRegisters(
 		t.Error("PUT returns the old token")
 	}
 
+	wantAccepted(t, install, "PUT", 0)
+	send[[]v230.Version](
+		t, platform, http.MethodGet, invitation.GetVersionsUrl(),
+		updated.Token, nil,
+	)
+	wantAccepted(t, install, "PUT and GET", 1)
+
 	send[json.RawMessage](
 		t, platform, http.MethodDelete, endpoint, updated.Token, nil,
 	)
+	wantAccepted(t, install, "DELETE", 0)
 
 	if left := install.List(t); len(left) != 0 {
 		t.Errorf("connections are left: %v", left)
@@ -276,6 +288,11 @@ func weRegister(
 	wantRegistered(t, install, "register")
 
 	first := platform.credentials()
+	send[[]v230.Version](
+		t, platform, http.MethodGet, first.URL, first.Token, nil,
+	)
+	wantAccepted(t, install, "register", 1)
+
 	id := joined.GetConnection().GetConnectionId()
 
 	_, err = install.UpdateCredentials(
@@ -291,6 +308,8 @@ func weRegister(
 		t.Error("the core sent no new token")
 	}
 
+	wantAccepted(t, install, "renew", 0)
+
 	versions := send[[]v230.Version](
 		t, platform, http.MethodGet, platform.credentials().URL,
 		platform.credentials().Token, nil,
@@ -299,12 +318,27 @@ func weRegister(
 		t.Errorf("the versions are %v", versions)
 	}
 
+	wantAccepted(t, install, "renew and GET", 1)
+
 	deleted, err := install.DeleteConnection(
 		t.Context(), &connections.DeleteConnectionRequest{ConnectionId: id},
 	)
 	if err != nil || !deleted.GetPlatformUnregistered() ||
 		platform.credentials().Token != "" {
 		t.Errorf("unregister: %v, %v", deleted, err)
+	}
+
+	wantAccepted(t, install, "unregister", 0)
+}
+
+// wantAccepted checks how many of the tokens that gocpi ever sent still work.
+func wantAccepted(
+	t *testing.T, install *testutil.Install, step string, want int,
+) {
+	t.Helper()
+
+	if got := install.Accepted(t); got != want {
+		t.Errorf("%s: the core accepts %d tokens, want %d", step, got, want)
 	}
 }
 

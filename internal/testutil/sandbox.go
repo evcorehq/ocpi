@@ -34,6 +34,9 @@ const (
 	HostPeer  = "peer.ocpi.test"
 )
 
+// clientTimeout ends a request to a platform that does not answer.
+const clientTimeout = time.Minute
+
 // Sandbox is a certificate authority, and the platforms that trust it. Build it
 // with [NewSandbox].
 type Sandbox struct {
@@ -163,7 +166,7 @@ func (s *Sandbox) Client() *http.Client {
 	roots.AddCert(s.authority)
 
 	//nolint:exhaustruct_v5 // the other fields keep their defaults
-	return &http.Client{Transport: &http.Transport{
+	return &http.Client{Timeout: clientTimeout, Transport: &http.Transport{
 		TLSClientConfig: &tls.Config{
 			MinVersion: tls.VersionTLS12, RootCAs: roots,
 		},
