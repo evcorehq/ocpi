@@ -6,7 +6,7 @@ replace github.com/evcorehq/ocpi => ../..
 
 require (
 	github.com/evcorehq/ocpi v0.0.0-00010101000000-000000000000
-	github.com/evcorehq/ocpiapi v0.0.0-20270101093809-7c74d96c0363
+	github.com/evcorehq/ocpiapi v0.1.0
 	github.com/shiv3/gocpi v0.3.0
 )
 

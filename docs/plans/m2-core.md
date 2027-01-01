@@ -287,7 +287,7 @@ and the docs it changes.
 `connections/`
 
 **Produces:** the Go package `github.com/evcorehq/ocpiapi/connections`, with the
-eight operations above. `ocpi` pins a commit of it until the next release.
+eight operations above, and release v0.1.0.
 
 - [x] `TestService_Operations`: the service has exactly the eight operations,
   and each one has the REST path of the table.
@@ -430,7 +430,7 @@ The errors are `ErrNoAnswer`, `ErrRefused` (with both status codes),
 
 **Files:** `internal/handshake/sender.go`, `internal/connections/`
 
-**Consumes:** `ocpiapi/connections`.
+**Consumes:** `ocpiapi/connections` v0.1.0.
 
 - [x] `TestRegister_AnotherInstanceAnswers`, on PostgreSQL: two cores on one
   database. The fake platform calls the second one with our new token during the
