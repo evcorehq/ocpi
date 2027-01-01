@@ -43,6 +43,10 @@ func (c call) noAnswer(cause error) error {
 	text := cause.Error()
 
 	for _, token := range []string{c.token.Value(), c.secret.Value()} {
+		if token == "" {
+			continue
+		}
+
 		for _, form := range []string{
 			token,
 			base64.StdEncoding.EncodeToString([]byte(token)),

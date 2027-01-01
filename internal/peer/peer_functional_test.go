@@ -45,6 +45,9 @@ const (
 	// hostMark is the address of the server in an answer.
 	hostMark = "$HOST"
 
+	// get starts the text of a request.
+	get = "GET "
+
 	// once replaces only the first text.
 	once = 1
 
@@ -174,10 +177,16 @@ func theirs(t *testing.T) ocpi230http.CredentialsToken {
 func ours(t *testing.T) ocpi230http.Credentials {
 	t.Helper()
 
+	return credentialsOf(t, strings.NewReplacer(
+		hostMark, "ocpi.example", "new-token-of-the-platform", ourToken,
+	).Replace(goodCredentials))
+}
+
+func credentialsOf(t *testing.T, text string) ocpi230http.Credentials {
+	t.Helper()
+
 	decoded, err := ocpi230http.Decode[ocpi230http.Credentials](
-		json.RawMessage(strings.NewReplacer(
-			hostMark, "ocpi.example", "new-token-of-the-platform", ourToken,
-		).Replace(goodCredentials)),
+		json.RawMessage(text),
 	)
 	if err != nil {
 		t.Fatal(err)
@@ -218,7 +227,7 @@ func TestDiscover(t *testing.T) {
 		t.Errorf("Discover = %v, want %v", got, want)
 	}
 
-	wantRequests(t, platform, "GET "+versionsPath, "GET "+detailsPath)
+	wantRequests(t, platform, get+versionsPath, get+detailsPath)
 }
 
 // wantRequests checks the requests that the platform got, and their headers.
@@ -326,9 +335,6 @@ func faults() map[string]fault {
 		"the details are no object": {
 			detailsPath, `[]`, nil, peer.ErrNoAnswer,
 		},
-		"a redirect": {
-			versionsPath, "", redirect, peer.ErrNoAnswer,
-		},
 		"HTML": {
 			versionsPath, "", html, peer.ErrNoAnswer,
 		},
@@ -393,8 +399,41 @@ func TestDiscover_Deadline(t *testing.T) {
 		ctx, urlOf(t, host+versionsPath), theirs(t),
 	)
 	if !errors.Is(err, peer.ErrNoAnswer) {
+		t.Fatalf(wantError, err, peer.ErrNoAnswer)
+	}
+}
+
+// The text of an error stays readable when there is no token to hide.
+func TestDiscover_NoToken(t *testing.T) {
+	t.Parallel()
+
+	var none ocpi230http.CredentialsToken
+
+	client, host := start(t, good())
+
+	_, err := client.Discover(t.Context(), urlOf(t, host+versionsPath), none)
+	if !errors.Is(err, peer.ErrNoAnswer) ||
+		strings.Contains(err.Error(), "[token]") {
+		t.Errorf("the error is %.200v", err)
+	}
+}
+
+// A redirect could take the token to another address.
+func TestDiscover_NoRedirect(t *testing.T) {
+	t.Parallel()
+
+	platform := good()
+	platform.answer[versionsPath] = redirect
+	client, host := start(t, platform)
+
+	_, err := client.Discover(
+		t.Context(), urlOf(t, host+versionsPath), theirs(t),
+	)
+	if !errors.Is(err, peer.ErrNoAnswer) {
 		t.Errorf(wantError, err, peer.ErrNoAnswer)
 	}
+
+	wantRequests(t, platform, get+versionsPath)
 }
 
 // Post and Put send our credentials, and return those of the platform.
@@ -407,26 +446,31 @@ func TestPostAndPut(t *testing.T) {
 	sent := ours(t)
 
 	posted, err := client.Post(t.Context(), endpoint, token, sent)
-	wantTheirs(t, posted, err)
+	wantTheirs(t, host, posted, err)
 
 	put, err := client.Put(t.Context(), endpoint, token, sent)
-	wantTheirs(t, put, err)
+	wantTheirs(t, host, put, err)
 
 	wantRequests(t, platform, "POST "+credentialsPath, "PUT "+credentialsPath)
 
 	for _, body := range platform.bodies {
-		if !strings.Contains(body, `"token":"`+ourToken+`"`) {
-			t.Error("the body does not have our credentials")
+		if got := credentialsOf(t, body); !reflect.DeepEqual(got, sent) {
+			t.Errorf("the platform got %v, want %v", got, sent)
 		}
 	}
 }
 
 // wantTheirs checks the credentials of the platform.
-func wantTheirs(t *testing.T, got ocpi230http.Credentials, err error) {
+func wantTheirs(
+	t *testing.T, host string, got ocpi230http.Credentials, err error,
+) {
 	t.Helper()
 
-	if err != nil || got.Token.Value() != "new-token-of-the-platform" {
-		t.Errorf("the credentials of the platform are %v, %v", got, err)
+	want := credentialsOf(t, strings.ReplaceAll(
+		goodCredentials, https+"://"+hostMark, host,
+	))
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Errorf("got %v and the error %v, want %v", got, err, want)
 	}
 }
 
