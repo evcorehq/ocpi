@@ -12,6 +12,10 @@ import (
 const (
 	theParty  = "TNM"
 	maxPixels = 99999
+
+	// none is the default page size, and the first place of a list.
+	none = 0
+	one  = 1
 )
 
 // TestMain starts PostgreSQL 16 for the integration tests, and migrates their

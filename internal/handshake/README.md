@@ -19,6 +19,7 @@ requests at once, one wins.
 | Name | What it is |
 | --- | --- |
 | [`Caller`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/handshake#Caller) | Caller is the platform that sent a request. |
+| [`FaultError`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/handshake#FaultError) | FaultError is an error of our own that comes together with an answer of the other platform, for example of our database. |
 | [`Invitation`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/handshake#Invitation) | Invitation is what another platform needs to register with us. |
 | [`Receiver`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/handshake#Receiver) | Receiver answers the Credentials module. |
 | [`NewReceiver`](https://pkg.go.dev/github.com/evcorehq/ocpi/internal/handshake#NewReceiver) | NewReceiver returns a receiver. |

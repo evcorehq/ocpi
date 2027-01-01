@@ -132,6 +132,11 @@ func (s *Service) Register(
 func (s *Service) UpdateCredentials(
 	ctx context.Context, request *api.UpdateCredentialsRequest,
 ) (*api.UpdateCredentialsResponse, error) {
+	err := checkID(request.GetConnectionId())
+	if err != nil {
+		return nil, err
+	}
+
 	connection, err := s.sender.Update(ctx, request.GetConnectionId())
 	if err != nil {
 		return nil, s.fail(ctx, err)
@@ -146,6 +151,11 @@ func (s *Service) UpdateCredentials(
 func (s *Service) GetConnection(
 	ctx context.Context, request *api.GetConnectionRequest,
 ) (*api.GetConnectionResponse, error) {
+	err := checkID(request.GetConnectionId())
+	if err != nil {
+		return nil, err
+	}
+
 	connection, err := s.store.Get(ctx, request.GetConnectionId())
 	if err != nil {
 		return nil, s.fail(ctx, err)
@@ -194,6 +204,11 @@ func (s *Service) ListConnections(
 func (s *Service) DeleteConnection(
 	ctx context.Context, request *api.DeleteConnectionRequest,
 ) (*api.DeleteConnectionResponse, error) {
+	err := checkID(request.GetConnectionId())
+	if err != nil {
+		return nil, err
+	}
+
 	isConfirmed, failure, err := s.sender.Delete(
 		ctx, request.GetConnectionId(),
 	)
@@ -202,7 +217,10 @@ func (s *Service) DeleteConnection(
 	}
 
 	text := ""
+
 	if failure != nil {
+		s.logFault(ctx, failure)
+
 		text = failure.Error()
 	}
 

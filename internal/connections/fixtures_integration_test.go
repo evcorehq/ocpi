@@ -149,3 +149,25 @@ func (c core) forget(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// wantCause checks that the log has the error of a closed database.
+func (c core) wantCause(t *testing.T) {
+	t.Helper()
+
+	if !strings.Contains(c.log.String(), cause) {
+		t.Errorf("the log has no cause: %s", c.log)
+	}
+}
+
+// spoilTokens replaces the saved tokens, as if the key had changed.
+func (c core) spoilTokens(t *testing.T) {
+	t.Helper()
+
+	_, err := c.database.ExecContext(
+		t.Context(), "UPDATE credentials_token SET sealed = '\\x00' "+
+			"WHERE direction = 'OUTGOING'",
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+}

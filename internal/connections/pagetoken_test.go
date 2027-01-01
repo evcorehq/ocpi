@@ -9,6 +9,8 @@ import (
 
 	"github.com/evcorehq/ocpi/internal/connections"
 	"github.com/evcorehq/ocpi/internal/registry"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 const (
@@ -51,10 +53,14 @@ func TestParsePageToken_Wrong(t *testing.T) {
 	t.Parallel()
 
 	for name, text := range map[string]string{
-		"no Base64": "%",
-		"no space":  encoded("2027-01-01T00:00:00Z"),
-		"no time":   encoded("yesterday " + connectionID),
-		"no UUID":   encoded("2027-01-01T00:00:00Z 1"),
+		"no Base64":    "%",
+		"no space":     encoded("2027-01-01T00:00:00Z"),
+		"no time":      encoded("yesterday " + connectionID),
+		"another zone": encoded("2027-01-01T00:00:00+01:00 " + connectionID),
+		"a year before 0": encoded(
+			"0000-01-01T00:00:00+01:00 " + connectionID,
+		),
+		"no UUID": encoded("2027-01-01T00:00:00Z 1"),
 		"two IDs": encoded(
 			"2027-01-01T00:00:00Z " + connectionID + " " + connectionID,
 		),
@@ -66,27 +72,50 @@ func TestParsePageToken_Wrong(t *testing.T) {
 	}
 }
 
-// A token from outside never stops the program, and one that is accepted names
-// one position.
+// A token from outside never stops the program, and one that is accepted is
+// a token of ours.
 func FuzzParsePageToken(f *testing.F) {
 	f.Add("")
 	f.Add(encoded("2027-01-01T00:00:00.5Z " + connectionID))
-	f.Add(encoded("2027-01-01T00:00:00+01:00 " + connectionID))
+	f.Add(encoded("yesterday " + connectionID))
 
 	f.Fuzz(func(t *testing.T, text string) {
-		first, err := connections.ParsePageToken(text)
+		got, err := connections.ParsePageToken(text)
+		if err != nil {
+			wantInvalid(t, err)
+		}
+
 		if err != nil || text == "" {
+			wantStart(t, got)
+
 			return
 		}
 
-		second, err := connections.ParsePageToken(connections.PageToken(first))
-		if err != nil || second.ID != first.ID ||
-			!second.CreatedAt.Equal(first.CreatedAt) {
-			t.Errorf("%q gives %+v, then %+v, %v", text, first, second, err)
+		if again := connections.PageToken(got); again != text {
+			t.Errorf("%q gives %+v, which has the token %q", text, got, again)
 		}
 	})
 }
 
 func encoded(text string) string {
 	return base64.RawURLEncoding.EncodeToString([]byte(text))
+}
+
+// wantInvalid checks the status of a wrong request.
+func wantInvalid(t *testing.T, err error) {
+	t.Helper()
+
+	if status.Code(err) != codes.InvalidArgument {
+		t.Errorf("got %v, want %v", err, codes.InvalidArgument)
+	}
+}
+
+// wantStart checks that the position is the zero value.
+func wantStart(t *testing.T, got registry.Position) {
+	t.Helper()
+
+	var start registry.Position
+	if got != start {
+		t.Errorf("the position is %+v, want the zero value", got)
+	}
 }

@@ -24,8 +24,6 @@ const (
 	alicesParty = "ALI"
 	bobsParty   = "BOB"
 
-	// none is the default page size, and the first place of a list.
-	none     = 0
 	pageSize = 2
 	three    = pageSize + 1
 	tooLarge = 1001
@@ -226,6 +224,8 @@ func wantStatus(t *testing.T, tests map[string]statusTest) {
 func TestService_InvalidArgument(t *testing.T) {
 	t.Parallel()
 
+	const field = "connection_id"
+
 	ready := withRole(t, alicesParty)
 
 	wantStatus(t, map[string]statusTest{
@@ -251,6 +251,19 @@ func TestService_InvalidArgument(t *testing.T) {
 		"a large page size": {
 			codes.InvalidArgument, "page_size", list(ready, tooLarge, ""),
 		},
+		"read no connection": {
+			codes.InvalidArgument, field, call(
+				ready.GetConnection, new(api.GetConnectionRequest),
+			),
+		},
+		"update no connection": {
+			codes.InvalidArgument, field, update(ready, ""),
+		},
+		"delete no connection": {
+			codes.InvalidArgument, field, call(
+				ready.DeleteConnection, new(api.DeleteConnectionRequest),
+			),
+		},
 		"a wrong page token": {
 			codes.InvalidArgument, "page_token", list(ready, none, "x"),
 		},
@@ -263,9 +276,6 @@ func TestService_Errors(t *testing.T) {
 
 	empty, ready := newCore(t), withRole(t, alicesParty)
 	pending := ready.invite(t).GetConnection().GetConnectionId()
-	stopped := withRole(t, bobsParty)
-	_ = stopped.database.Close()
-
 	wantStatus(t, map[string]statusTest{
 		"read an unknown connection": {
 			codes.NotFound, "", call(
@@ -300,13 +310,88 @@ func TestService_Errors(t *testing.T) {
 				`{"status_code":2001,"timestamp":"2027-01-01T00:00:00Z"}`,
 			), aToken),
 		},
-		"a fault of ours": {
-			codes.Internal, "internal error", list(stopped, none, ""),
+		"credentials with a wrong party": {
+			codes.Unavailable, "party ID",
+			register(ready, platform(t, accept("T-M")), aToken),
 		},
 	})
+}
 
-	if !strings.Contains(stopped.log.String(), "closed") {
-		t.Errorf("the log has no cause: %s", stopped.log)
+// A fault of our own goes only to the log.
+func TestService_Internal(t *testing.T) {
+	t.Parallel()
+
+	core := withRole(t, alicesParty)
+	_ = core.database.Close()
+
+	err := list(core, none, "")(t.Context())
+	if status.Code(err) != codes.Internal ||
+		status.Convert(err).Message() != "internal error" {
+		t.Errorf("got %v, want an internal error without a cause", err)
+	}
+
+	core.wantCause(t)
+}
+
+// The platform answers, and then our database fails. The operator learns what
+// the platform did, and which connection is left.
+func TestRegister_DatabaseFails(t *testing.T) {
+	t.Parallel()
+
+	for name, test := range map[string]struct {
+		code   codes.Code
+		text   string
+		answer http.HandlerFunc
+	}{
+		"refused": {
+			codes.Aborted, "OCPI status 3001", send(`{"status_code":3001,`),
+		},
+		"accepted": {
+			codes.Unavailable, "give a new token", accept("TNM"),
+		},
+	} {
+		core := withRole(t, alicesParty)
+		versionsURL := platform(t, func(
+			writer http.ResponseWriter, request *http.Request,
+		) {
+			_ = core.database.Close()
+
+			test.answer(writer, request)
+		})
+
+		err := register(core, versionsURL, aToken)(t.Context())
+		if status.Code(err) != test.code ||
+			!strings.Contains(err.Error(), test.text) ||
+			!strings.Contains(err.Error(), "remove the connection ") ||
+			strings.Contains(err.Error(), cause) {
+			t.Errorf("%s: got %v", name, err)
+		}
+
+		core.wantCause(t)
+	}
+}
+
+// A token that we can't read stays a fault of our own.
+func TestDeleteConnection_NoToken(t *testing.T) {
+	t.Parallel()
+
+	alice, bob := twoCores(t)
+	joined := alice.join(t, bob)
+	alice.spoilTokens(t)
+
+	deleted := must[*api.DeleteConnectionResponse](t)(
+		alice.DeleteConnection(t.Context(), &api.DeleteConnectionRequest{
+			ConnectionId: joined.GetConnectionId(),
+		}),
+	)
+
+	const want = "the token of the platform: a fault of our own, see the log"
+	if deleted.GetFailure() != want {
+		t.Errorf("the failure is %q, want %q", deleted.GetFailure(), want)
+	}
+
+	if alice.log.String() == "" {
+		t.Error("the log has no cause")
 	}
 }
 

@@ -49,7 +49,12 @@ func ParsePageToken(text string) (registry.Position, error) {
 		return start, invalid(field, errPageToken)
 	}
 
-	return registry.Position{CreatedAt: createdAt, ID: connectionID}, nil
+	after := registry.Position{CreatedAt: createdAt, ID: connectionID}
+	if PageToken(after) != text {
+		return start, invalid(field, errPageToken)
+	}
+
+	return after, nil
 }
 
 // pageSize returns the number of connections of a page.
