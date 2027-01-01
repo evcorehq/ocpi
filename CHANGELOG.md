@@ -13,6 +13,7 @@ with the section names of Conventional Changelog. The project follows
 - The core makes, hashes and encrypts credentials tokens (ADR 0020).
 - The rules of a connection: its roles, its endpoints, and the one that belongs to
   a party.
+- The tables of the connections to other platforms.
 
 ### Documentation
 
