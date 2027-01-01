@@ -88,6 +88,9 @@ linters:
             - github.com/grpc-ecosystem/grpc-gateway/v2
             - google.golang.org/grpc
             - google.golang.org/protobuf
+            # The module configuration and the Core API, which the gateway
+            # and the modules share.
+            - github.com/evcorehq/ocpicontract
             # The PostgreSQL driver, behind database/sql, and the migration
             # runner (ADR 0010).
             - github.com/jackc/pgx/v5
