@@ -10,6 +10,8 @@ with the section names of Conventional Changelog. The project follows
 
 ### Documentation
 
+- `docs/plans/m2-core.md` proposes the plan of the core: the settings, the
+  handshake, the connections service and the tests.
 - The guides name the test levels that each command runs, the level of an
   example, the lint rules that are off, and what a release needs.
 - Four decisions: the API for a CSMS, the conversion between versions, missing
