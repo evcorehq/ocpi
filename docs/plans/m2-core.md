@@ -61,6 +61,7 @@ records C1 to C5 as ADR 0018 to 0022.
 | `OCPI_MODULES_TOKEN` | Yes | The modules send it to the Core API |
 | `OCPI_API_TOKEN` | Yes | The CSMS sends it to the connections service |
 | `OCPI_MODULES_FILE` | No | The module configuration. Empty: no module |
+| `OCPI_ALLOW_PRIVATE_ADDRESSES` | No | `true` lets the core call another platform at a private or loopback address. Default `false` |
 | `OCPI_LISTEN_ADDRESS` | No | Versions and Credentials. Default `:8180` |
 | `OCPI_API_LISTEN_ADDRESS` | No | Core API and connections service. Default `:8181` |
 | `OCPI_LOG_LEVEL` | No | `debug`, `info`, `warn` or `error`. Default `info` |
@@ -138,7 +139,8 @@ We register with another platform (we are the Sender):
 
 | Failure | Result |
 | --- | --- |
-| POST fails | The connection goes. The operator tries again |
+| POST is refused | The connection goes. The operator tries again |
+| POST gets no valid answer | The connection goes too, but the other platform may have registered us. Then our `CREDENTIALS_TOKEN_A` is no longer valid. `Register` reports that its operator must check, remove the connection and give a new token |
 | The core stops during a POST | The `PENDING` connection stays in the list. The operator deletes it |
 | PUT is refused | The new token goes. The old one still works |
 | PUT gets no valid answer | The new token stays `PENDING`, because the other platform may use it already. The next renewal replaces it |
@@ -151,6 +153,12 @@ both sides register again. `UpdateCredentials` reports this.
 Keeping that token changes [data-model.md](../data-model.md), where it goes in
 every case. While a PUT runs, a second one for that connection is refused. A
 `PENDING` token older than 2 minutes belongs to no running PUT.
+
+The other platform chooses the URLs that we call. So the core refuses an address
+that is loopback, private or link-local, unless `OCPI_ALLOW_PRIVATE_ADDRESSES`
+is `true`. It checks the address that it connects to, after the DNS lookup. A
+link-local address is always refused, because cloud providers serve secrets
+there.
 
 Fixed limits for calls to another platform: 10 seconds for a GET, 60 seconds for
 a POST, PUT or DELETE, 1 MiB for an answer, and no redirect. The other platform
@@ -384,6 +392,10 @@ The errors are `ErrNoAnswer`, `ErrRefused` (with both status codes),
   `credentials` gives `ErrEndpoints`; an `http` URL in the list, a redirect,
   HTML, a body of 1 MiB and one byte, and a server that never answers give
   `ErrNoAnswer`.
+- [ ] `TestDial_RefusesPrivateAddresses`, a table: `127.0.0.1`, `::1`,
+  `10.0.0.1`, `fd00::1`, `::ffff:10.0.0.1` and a host name that resolves to one
+  of them are refused by default and accepted with the setting.
+  `169.254.169.254` and `fe80::1` are always refused.
 - [ ] `TestErrors_HoldNoToken`: no error text has the token.
 - [ ] Write the code. Run `make check`. Expected: pass.
 
@@ -413,6 +425,9 @@ The errors are `ErrNoAnswer`, `ErrRefused` (with both status codes),
 - [ ] `TestRegister_AnotherInstanceAnswers`, on PostgreSQL: two cores on one
   database. The fake platform calls the second one with our new token during the
   POST, and gets the version details.
+- [ ] `TestRegister_LostAnswer`: the fake platform registers us and closes the
+  connection. Our connection goes, and the error says what the other operator
+  must do. It holds no token.
 - [ ] `TestUpdateCredentials_LostAnswer`: the fake platform saves the new token
   and closes the connection. Both of our tokens still work, and the next renewal
   replaces the `PENDING` one.
@@ -456,8 +471,9 @@ The errors are `ErrNoAnswer`, `ErrRefused` (with both status codes),
 **Files:** `e2e/handshake_e2e_test.go`, `e2e/compose.e2e.yaml`, `e2e/tlsproxy/`,
 `e2e/gocpi/`
 
-Each install is a compose project of its own. A small proxy ends TLS for both,
-with a test CA that the core reads through `SSL_CERT_FILE`.
+Each install is a compose project of its own, with private addresses allowed. A
+small proxy ends TLS for both, with a test CA that the core reads through
+`SSL_CERT_FILE`.
 
 - [ ] `TestHandshake_TwoInstalls`, with the comment `// Scenario: M2 exit gate
   "two installs register with each other"`: register, renew from each side, and
@@ -479,4 +495,3 @@ with a test CA that the core reads through `SSL_CERT_FILE`.
 | An agreement to use a custom module with one platform | M4 or later |
 | Automatic renewal each month, which the spec advises | After M5 |
 | A list of endpoints that the operator requires from a platform (3003) | After M5 |
-| A block for private addresses in the URLs of other platforms. Only a platform with a valid token can send such a URL | After M5 |
