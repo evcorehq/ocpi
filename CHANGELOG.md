@@ -18,6 +18,8 @@ with the section names of Conventional Changelog. The project follows
   0021).
 - The client for the Versions and Credentials modules of other platforms. It
   refuses private addresses, redirects and answers above 1 MiB.
+- The private APIs on one address: the connections service in REST and gRPC, the
+  Core API and a health check.
 
 ### Documentation
 
