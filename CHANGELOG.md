@@ -18,6 +18,8 @@ with the section names of Conventional Changelog. The project follows
   0021).
 - The client for the Versions and Credentials modules of other platforms. It
   refuses private addresses, redirects and answers above 1 MiB.
+- The PostgreSQL store, with the roles of this platform. sqlc generates its
+  queries, and CI checks that the generated code is up to date (ADR 0022).
 
 ### Documentation
 

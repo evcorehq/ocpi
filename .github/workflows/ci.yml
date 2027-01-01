@@ -49,6 +49,16 @@ jobs:
         if: ${{ !cancelled() }}
         run: go mod tidy -diff
 
+      - name: Check the code of sqlc is up to date
+        if: ${{ !cancelled() }}
+        run: |
+          make sqlc
+          if [[ -n "$(git status --porcelain -- internal/postgres/gen)" ]]; then
+            git --no-pager diff -- internal/postgres/gen
+            echo "::error::internal/postgres/gen is out of date. Run make sqlc and commit the result."
+            exit 1
+          fi
+
       - name: Run go vet
         if: ${{ !cancelled() }}
         run: |

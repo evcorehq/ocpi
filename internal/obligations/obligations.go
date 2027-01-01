@@ -62,6 +62,12 @@ func All() []Obligation {
 			Dir:  "internal/migrations",
 			Test: "TestTables_OneCurrentToken",
 		},
+		{
+			Kind: Invariant,
+			Rule: "a change of our own roles replaces the whole list",
+			Dir:  "internal/postgres",
+			Test: "TestSetOwnRoles_AtTheSameTime",
+		},
 	}
 }
 
