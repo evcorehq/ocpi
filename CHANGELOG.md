@@ -8,6 +8,10 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### Features
+
+- The core makes, hashes and encrypts credentials tokens (ADR 0020).
+
 ### Documentation
 
 - `docs/plans/m2-core.md` is the plan of the core: the settings, the handshake,
