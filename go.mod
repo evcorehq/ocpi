@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/evcorehq/ocpi230http v0.5.0
 	github.com/evcorehq/ocpi230types v0.3.1
-	github.com/evcorehq/ocpiapi v0.0.0-20270101084920-c787f8c25629
+	github.com/evcorehq/ocpiapi v0.0.0-20270101093809-7c74d96c0363
 	github.com/evcorehq/ocpicontract v0.1.0
 	github.com/evcorehq/testkit v0.1.2-0.20270101081946-4ed664336b49
 	github.com/golang-migrate/migrate/v4 v4.20.1
