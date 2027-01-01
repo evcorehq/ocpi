@@ -150,13 +150,15 @@ func (r *reader) refuse(name, want string) {
 // publicURL reads the public URL. The errors of the package url hold the URL,
 // so they are left out.
 func (r *reader) publicURL() string {
-	value := strings.TrimRight(r.required(envPublicURL), "/")
-	if value == "" {
+	given := r.required(envPublicURL)
+	if given == "" {
 		return ""
 	}
 
+	value := strings.TrimRight(given, "/")
+
 	public, err := url.Parse(value)
-	if err != nil || public.Scheme != "https" || public.Host == "" ||
+	if err != nil || public.Scheme != "https" || public.Hostname() == "" ||
 		public.User != nil || strings.ContainsAny(value, "?#") ||
 		len(value) > maxPublicURL {
 		r.refuse(envPublicURL, fmt.Sprintf(

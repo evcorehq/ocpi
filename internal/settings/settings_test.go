@@ -154,6 +154,8 @@ func TestLoad_Refuses(t *testing.T) {
 		"http":             {name, "http://a.example", invalid},
 		"a query":          {name, publicURL + "?a=b", invalid},
 		"an empty query":   {name, publicURL + "?", invalid},
+		"only slashes":     {name, "///", invalid},
+		"no host name":     {name, "https://:443", invalid},
 		"a fragment":       {name, publicURL + "#a", invalid},
 		"a user":           {name, "https://u:p@a.example", invalid},
 		"no host":          {name, "https:///ocpi", invalid},
