@@ -23,11 +23,11 @@ Everything else belongs to a connection.
 
 | Table | Key | Other columns |
 | --- | --- | --- |
-| `connection` | `id` | `versions_url`, `ocpi_version`, `status` (`PENDING`, `REGISTERED`), `hub_country_code`, `hub_party_id` |
-| `connection_role` | `connection_id`, `country_code`, `party_id`, `role` | The business details of the role |
+| `connection` | `id`, a UUID that the core makes | `versions_url` and `ocpi_version`, empty only while `PENDING`; `status` (`PENDING`, `REGISTERED`), `hub_country_code`, `hub_party_id`, `created_at` |
+| `connection_role` | `connection_id`, `country_code`, `party_id`, `role` | The business details of the role, with its logo |
 | `connection_endpoint` | `connection_id`, `identifier`, `role` | `url` |
-| `credentials_token` | `connection_id`, `direction` (`INCOMING`, `OUTGOING`), `state` (`CURRENT`, `PENDING`) | The token, or its hash (P1) |
-| `own_role` | `country_code`, `party_id`, `role` | The business details of the role |
+| `credentials_token` | `id` | `connection_id`, `direction` (`INCOMING`, `OUTGOING`), `state` (`CURRENT`, `PENDING`). `hash` for `INCOMING`, unique; `sealed` for `OUTGOING`; never both (P1). `created_at` |
+| `own_role` | `country_code`, `party_id`, `role` | The business details of the role, with its logo |
 
 - A party is a pair of `country_code` and `party_id`. It has no table: it
   exists while a connection has a role for it.
@@ -61,13 +61,17 @@ specification gives its role no meaning.
 | The operator adds a platform that will call us | A `PENDING` connection, with one incoming token (`CREDENTIALS_TOKEN_A`) |
 | The operator gives us the token and URL of another platform | A `PENDING` connection, with its `versions_url` and one outgoing token |
 | POST or PUT is running | The new token is added as `PENDING`. The other platform already uses it to read our versions, so the core accepts both |
-| POST or PUT succeeds | In one transaction: the `PENDING` tokens become `CURRENT` and the old ones go; roles and endpoints are replaced; the status is `REGISTERED` |
-| POST or PUT fails | The `PENDING` token goes. A registered connection keeps working with the old one |
+| POST or PUT succeeds | In one transaction: the new tokens become `CURRENT` and all others go; roles and endpoints are replaced; the status is `REGISTERED` |
+| POST fails | The `PENDING` connection goes, with its tokens |
+| PUT is refused | The new token goes. The old one still works |
+| PUT gets no valid answer | The new token stays `PENDING`, because the other platform may use it already. It goes when a later POST or PUT succeeds, in either direction. A later PUT that is refused removes only its own token |
 | DELETE | The connection goes, with its roles, endpoints and tokens |
 
-The key of `credentials_token` allows one current token per connection and
-direction. This is the invariant "one active token per party" of
-[testing.md](testing.md), and it owes a concurrent-writer test.
+A unique index on `credentials_token` allows one `CURRENT` token per connection
+and direction. There can be more than one `PENDING` token, one for each PUT
+without a valid answer. It is the form that "one active token per party" of
+[testing.md](testing.md) has here, and it owes a concurrent-writer test. A party
+on two connections has one current token on each.
 
 ## One party, two connections
 
@@ -87,7 +91,7 @@ The maintainer confirmed P1 and P4 on 2026-12-26. P2 and P3 are proposals.
 
 | # | Question | Answer | Status | Reason |
 | --- | --- | --- | --- | --- |
-| P1 | How tokens are stored | Incoming tokens as a SHA-256 hash. Outgoing tokens in a form the core can read back | Accepted | The core only compares an incoming token, and it makes each one from random bytes, so a plain hash is enough. A copy of the database then gives nobody access to this engine. GET on Credentials returns the token that the caller just sent |
+| P1 | How tokens are stored | Incoming tokens as a SHA-256 hash. Outgoing tokens encrypted ([ADR 0020](adr/0020-encrypt-tokens-of-other-platforms.md)) | Accepted | The core only compares an incoming token, and it makes each one from random bytes, so a plain hash is enough. A copy of the database then gives nobody access to this engine. GET on Credentials returns the token that the caller just sent |
 | P2 | The `HUB` role of 2.2.1 | Stored in the two Hub columns, not as a role | Proposal, for M6 | It is the 2.3.0 form, so a Hub is the same in both versions |
 | P3 | The role of a 2.1.1 party | The opposite of our own role on that connection. The operator says for each 2.1.1 connection whether we are CPO or eMSP. The role of each endpoint follows from it | Proposal, for M7 | The credentials object has no field for it, and 2.1.1 describes only CPO and eMSP. It answers the question that ADR 0008 leaves to M7 |
 | P4 | A party on two connections | A direct connection wins over a Hub. Among equal ones, the first that has the endpoint, oldest first | Accepted | The direct one has fewer steps between the parties |

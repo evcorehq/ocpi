@@ -27,3 +27,8 @@ supersedes it, and set the old record's status to "Superseded by NNNN".
 | [0015](0015-conversion-in-the-module-library.md) | The library of a module converts between versions | Accepted |
 | [0016](0016-never-invent-data.md) | A missing field stays missing | Accepted |
 | [0017](0017-independent-engine-in-the-tests.md) | The end-to-end tests include an independent OCPI implementation | Accepted |
+| [0018](0018-core-calls-platforms-in-the-handshake.md) | The core calls other platforms in the handshake | Accepted |
+| [0019](0019-postgresql-16-or-later.md) | PostgreSQL 16 or later | Accepted |
+| [0020](0020-encrypt-tokens-of-other-platforms.md) | The tokens of other platforms are encrypted | Accepted |
+| [0021](0021-settings-of-the-core.md) | The settings of the core are a closed list | Accepted |
+| [0022](0022-sqlc.md) | sqlc generates the Go code of the queries | Accepted |

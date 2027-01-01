@@ -4,7 +4,7 @@
 //
 // The core knows which parties are connected, which credentials token each one
 // uses, and which modules the engine offers. It keeps no state in memory:
-// everything is in PostgreSQL 19 or later, so any number of core instances can
+// everything is in PostgreSQL 16 or later, so any number of core instances can
 // run behind one address.
 //
 // # Status

@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-20
+- Changed by: [0019](0019-postgresql-16-or-later.md): PostgreSQL 16 or later
 
 ## Context
 
