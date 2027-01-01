@@ -68,6 +68,12 @@ func All() []Obligation {
 			Dir:  "internal/postgres",
 			Test: "TestSetOwnRoles_AtTheSameTime",
 		},
+		{
+			Kind: Invariant,
+			Rule: "one CREDENTIALS_TOKEN_A registers one platform",
+			Dir:  "internal/postgres",
+			Test: "TestRegister_OneWinner",
+		},
 	}
 }
 

@@ -31,6 +31,16 @@ func New(database *sql.DB, sealer tokens.Sealer) *Store {
 	return &Store{database: database, sealer: sealer}
 }
 
+// read runs the work in a transaction that sees one state of the database, so
+// the roles and the endpoints belong to the same registration.
+func (s *Store) read(
+	ctx context.Context, work func(queries *gen.Queries) error,
+) error {
+	return s.transact(ctx, &sql.TxOptions{
+		Isolation: sql.LevelRepeatableRead, ReadOnly: true,
+	}, work)
+}
+
 // write runs the work in a transaction.
 func (s *Store) write(
 	ctx context.Context, work func(queries *gen.Queries) error,
